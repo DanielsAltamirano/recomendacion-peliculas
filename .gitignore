@@ -1,0 +1,12 @@
+# Python local environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+# Original datasets: local, recoverable via scripts/adquirir_datos.py
+/data/raw/*.csv

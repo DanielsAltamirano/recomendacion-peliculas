@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "dataset": "rounakbanik/the-movies-dataset",
+  "dataset_version": 7,
+  "source_page": "https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset",
+  "files": [
+    {
+      "name": "movies_metadata.csv",
+      "download_url": "https://www.kaggle.com/api/v1/datasets/download/rounakbanik/the-movies-dataset/movies_metadata.csv?datasetVersionNumber=7",
+      "expected_columns": [
+        "adult",
+        "belongs_to_collection",
+        "budget",
+        "genres",
+        "homepage",
+        "id",
+        "imdb_id",
+        "original_language",
+        "original_title",
+        "overview",
+        "popularity",
+        "poster_path",
+        "production_companies",
+        "production_countries",
+        "release_date",
+        "revenue",
+        "runtime",
+        "spoken_languages",
+        "status",
+        "tagline",
+        "title",
+        "video",
+        "vote_average",
+        "vote_count"
+      ],
+      "sha256": "37ec322786b136a24604564e55160be75f8937546f11cb1a990076971fa895fd",
+      "size_bytes": 34445126,
+      "rows": 45466
+    },
+    {
+      "name": "ratings_small.csv",
+      "download_url": "https://www.kaggle.com/api/v1/datasets/download/rounakbanik/the-movies-dataset/ratings_small.csv?datasetVersionNumber=7",
+      "expected_columns": [
+        "userId",
+        "movieId",
+        "rating",
+        "timestamp"
+      ],
+      "sha256": "821795331fd974bbe7a8416f2a7eec2b548a485dedb47a073580b0a9a8a0a8d2",
+      "size_bytes": 2438266,
+      "rows": 100004
+    },
+    {
+      "name": "links_small.csv",
+      "download_url": "https://www.kaggle.com/api/v1/datasets/download/rounakbanik/the-movies-dataset/links_small.csv?datasetVersionNumber=7",
+      "expected_columns": [
+        "movieId",
+        "imdbId",
+        "tmdbId"
+      ],
+      "sha256": "772cb400f68f03cc61b112a544601d25571b168788dab7dc96f462d93059c49f",
+      "size_bytes": 183372,
+      "rows": 9125
+    }
+  ]
+}

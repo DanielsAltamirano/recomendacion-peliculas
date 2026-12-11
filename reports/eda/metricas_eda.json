@@ -1,0 +1,786 @@
+{
+  "eda_version": "3.0.0",
+  "contract_version": "2.0.0",
+  "fuente": {
+    "dataset": "rounakbanik/the-movies-dataset",
+    "version": 7,
+    "fecha_version": "2017-11-10"
+  },
+  "catalogo": {
+    "peliculas": 45433,
+    "generos_distintos": 20,
+    "pertenencias_genero": 91015,
+    "sin_generos": 2442,
+    "sinopsis_disponibles": 44474,
+    "peliculas_con_votos": 42537,
+    "sin_votos": 2896,
+    "nota_cero_con_votos": 99,
+    "idioma_original_en": 32251,
+    "porcentaje_idioma_en": 70.98584729161622
+  },
+  "tmdb": {
+    "escala": "0–10; un promedio por película",
+    "descriptivos": {
+      "release_year": {
+        "n_validos": 45349,
+        "n_faltantes": 84,
+        "media": 1991.883878365565,
+        "desviacion_muestral": 24.05266619643485,
+        "minimo": 1874.0,
+        "p01": 1923.0,
+        "p25": 1978.0,
+        "mediana": 2001.0,
+        "p75": 2010.0,
+        "p95": 2015.0,
+        "p99": 2017.0,
+        "maximo": 2020.0
+      },
+      "runtime": {
+        "n_validos": 43618,
+        "n_faltantes": 1815,
+        "media": 97.48569397954972,
+        "desviacion_muestral": 34.65012042047056,
+        "minimo": 1.0,
+        "p01": 7.0,
+        "p25": 86.0,
+        "mediana": 95.0,
+        "p75": 107.0,
+        "p95": 138.0,
+        "p99": 187.0,
+        "maximo": 1256.0
+      },
+      "vote_average": {
+        "n_validos": 42537,
+        "n_faltantes": 2896,
+        "media": 6.000846322025531,
+        "desviacion_muestral": 1.2879381907001297,
+        "minimo": 0.0,
+        "p01": 2.0,
+        "p25": 5.3,
+        "mediana": 6.1,
+        "p75": 6.8,
+        "p95": 7.8,
+        "p99": 8.8,
+        "maximo": 10.0
+      },
+      "vote_count": {
+        "n_validos": 45433,
+        "n_faltantes": 0,
+        "media": 109.92950058327648,
+        "desviacion_muestral": 491.4507618026665,
+        "minimo": 0.0,
+        "p01": 0.0,
+        "p25": 3.0,
+        "mediana": 10.0,
+        "p75": 34.0,
+        "p95": 434.0,
+        "p99": 2184.3600000000006,
+        "maximo": 14075.0
+      },
+      "popularity": {
+        "n_validos": 45433,
+        "n_faltantes": 0,
+        "media": 2.921105191578808,
+        "desviacion_muestral": 6.0065272560469865,
+        "minimo": 0.0,
+        "p01": 0.0007673599999999998,
+        "p25": 0.38585,
+        "mediana": 1.127377,
+        "p75": 3.677943,
+        "p95": 11.0616882,
+        "p99": 17.008595640000006,
+        "maximo": 547.488298
+      },
+      "budget": {
+        "n_validos": 8880,
+        "n_faltantes": 36553,
+        "media": 21614181.490878377,
+        "desviacion_muestral": 34325544.715229996,
+        "minimo": 1.0,
+        "p01": 11.0,
+        "p25": 2000000.0,
+        "mediana": 8000000.0,
+        "p75": 25000000.0,
+        "p95": 90000000.0,
+        "p99": 171049999.99999565,
+        "maximo": 380000000.0
+      },
+      "revenue": {
+        "n_validos": 7398,
+        "n_faltantes": 38035,
+        "media": 68856626.92497973,
+        "desviacion_muestral": 146504778.7464513,
+        "minimo": 1.0,
+        "p01": 26.939999999999998,
+        "p25": 2400377.5,
+        "mediana": 16834227.5,
+        "p75": 67311690.0,
+        "p95": 313637691.49999976,
+        "p99": 769763846.019999,
+        "maximo": 2787965087.0
+      }
+    }
+  },
+  "movielens": {
+    "escala": "0.5–5, pasos de 0.5; una valoración por usuario/película",
+    "valoraciones": 99810,
+    "usuarios": 671,
+    "peliculas_valoradas": 9025,
+    "links": 9082,
+    "peliculas_sin_valoracion": 36408,
+    "cobertura_catalogo_pct": 19.86441573305747,
+    "densidad_matriz_observada_pct": 1.6481788045295607,
+    "esparsidad_matriz_observada_pct": 98.35182119547044,
+    "densidad_catalogo_completo_pct": 0.32740108975588855,
+    "rating": {
+      "n_validos": 99810,
+      "n_faltantes": 0,
+      "media": 3.5429716461276426,
+      "desviacion_muestral": 1.0579388849761993,
+      "minimo": 0.5,
+      "p01": 0.5,
+      "p25": 3.0,
+      "mediana": 4.0,
+      "p75": 4.0,
+      "p95": 5.0,
+      "p99": 5.0,
+      "maximo": 5.0
+    },
+    "actividad_usuario": {
+      "n_validos": 671,
+      "n_faltantes": 0,
+      "media": 148.74813710879283,
+      "desviacion_muestral": 230.81242120786715,
+      "minimo": 19.0,
+      "p01": 20.0,
+      "p25": 37.0,
+      "mediana": 71.0,
+      "p75": 160.5,
+      "p95": 518.5,
+      "p99": 1126.8999999999894,
+      "maximo": 2386.0
+    },
+    "actividad_pelicula_observada": {
+      "n_validos": 9025,
+      "n_faltantes": 0,
+      "media": 11.059279778393352,
+      "desviacion_muestral": 24.095433241003345,
+      "minimo": 1.0,
+      "p01": 1.0,
+      "p25": 1.0,
+      "mediana": 3.0,
+      "p75": 9.0,
+      "p95": 50.0,
+      "p99": 123.0,
+      "maximo": 341.0
+    },
+    "peliculas_con_un_solo_rating": 3042,
+    "usuarios_menos_20_ratings": 1,
+    "top10_pct_peliculas_n": 903,
+    "top10_pct_peliculas_cuota_ratings_pct": 59.91684199979962,
+    "primer_rating_utc": "1995-01-09T11:46:49+00:00",
+    "ultimo_rating_utc": "2016-10-16T17:57:24+00:00"
+  },
+  "cobertura": [
+    {
+      "recurso": "sinopsis",
+      "peliculas": 44474,
+      "porcentaje_catalogo": 97.88919948055378
+    },
+    {
+      "recurso": "generos",
+      "peliculas": 42991,
+      "porcentaje_catalogo": 94.62505227477824
+    },
+    {
+      "recurso": "sinopsis_y_generos",
+      "peliculas": 42291,
+      "porcentaje_catalogo": 93.08432196861312
+    },
+    {
+      "recurso": "poster_ruta",
+      "peliculas": 45050,
+      "porcentaje_catalogo": 99.15700041819822
+    },
+    {
+      "recurso": "nota_tmdb_valida",
+      "peliculas": 42537,
+      "porcentaje_catalogo": 93.62577861906544
+    },
+    {
+      "recurso": "ambos_datos_financieros",
+      "peliculas": 5375,
+      "porcentaje_catalogo": 11.830607708053618
+    },
+    {
+      "recurso": "al_menos_un_rating_movielens",
+      "peliculas": 9025,
+      "porcentaje_catalogo": 19.86441573305747
+    }
+  ],
+  "faltantes": [
+    {
+      "campo": "id",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "title",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "original_title",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "overview",
+      "n_faltantes": 959,
+      "n_validos": 44474,
+      "porcentaje_faltante": 2.1108005194462174
+    },
+    {
+      "campo": "genres",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "genre_ids",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "release_date",
+      "n_faltantes": 84,
+      "n_validos": 45349,
+      "porcentaje_faltante": 0.18488763673981468
+    },
+    {
+      "campo": "release_year",
+      "n_faltantes": 84,
+      "n_validos": 45349,
+      "porcentaje_faltante": 0.18488763673981468
+    },
+    {
+      "campo": "runtime",
+      "n_faltantes": 1815,
+      "n_validos": 43618,
+      "porcentaje_faltante": 3.99489357955671
+    },
+    {
+      "campo": "vote_average",
+      "n_faltantes": 2896,
+      "n_validos": 42537,
+      "porcentaje_faltante": 6.374221380934563
+    },
+    {
+      "campo": "vote_count",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "popularity",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "budget",
+      "n_faltantes": 36553,
+      "n_validos": 8880,
+      "porcentaje_faltante": 80.45473554464816
+    },
+    {
+      "campo": "revenue",
+      "n_faltantes": 38035,
+      "n_validos": 7398,
+      "porcentaje_faltante": 83.71668170712918
+    },
+    {
+      "campo": "poster_path",
+      "n_faltantes": 383,
+      "n_validos": 45050,
+      "porcentaje_faltante": 0.842999581801774
+    },
+    {
+      "campo": "poster_url",
+      "n_faltantes": 383,
+      "n_validos": 45050,
+      "porcentaje_faltante": 0.842999581801774
+    },
+    {
+      "campo": "original_language",
+      "n_faltantes": 11,
+      "n_validos": 45422,
+      "porcentaje_faltante": 0.024211476239737635
+    },
+    {
+      "campo": "imdb_id",
+      "n_faltantes": 17,
+      "n_validos": 45416,
+      "porcentaje_faltante": 0.03741773600686726
+    },
+    {
+      "campo": "adult",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "status",
+      "n_faltantes": 81,
+      "n_validos": 45352,
+      "porcentaje_faltante": 0.17828450685624986
+    },
+    {
+      "campo": "genre_count",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "has_overview",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "has_poster",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "has_votes",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "quality_flags",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    },
+    {
+      "campo": "source_records",
+      "n_faltantes": 0,
+      "n_validos": 45433,
+      "porcentaje_faltante": 0.0
+    }
+  ],
+  "sensibilidad_votos": [
+    {
+      "minimo_votos_tmdb": 1,
+      "peliculas": 42537,
+      "porcentaje_catalogo": 93.62577861906544,
+      "n_notas_validas": 42537,
+      "media_tmdb": 6.000846322025531,
+      "mediana_tmdb": 6.1
+    },
+    {
+      "minimo_votos_tmdb": 5,
+      "peliculas": 30881,
+      "porcentaje_catalogo": 67.97041797812163,
+      "n_notas_validas": 30881,
+      "media_tmdb": 6.090894077264337,
+      "mediana_tmdb": 6.2
+    },
+    {
+      "minimo_votos_tmdb": 10,
+      "peliculas": 22917,
+      "porcentaje_catalogo": 50.441309180551585,
+      "n_notas_validas": 22917,
+      "media_tmdb": 6.173774926910155,
+      "mediana_tmdb": 6.3
+    },
+    {
+      "minimo_votos_tmdb": 20,
+      "peliculas": 15746,
+      "porcentaje_catalogo": 34.65762771553717,
+      "n_notas_validas": 15746,
+      "media_tmdb": 6.260593166518481,
+      "mediana_tmdb": 6.3
+    },
+    {
+      "minimo_votos_tmdb": 50,
+      "peliculas": 9142,
+      "porcentaje_catalogo": 20.121937798516498,
+      "n_notas_validas": 9142,
+      "media_tmdb": 6.3612010500984475,
+      "mediana_tmdb": 6.4
+    },
+    {
+      "minimo_votos_tmdb": 100,
+      "peliculas": 6050,
+      "porcentaje_catalogo": 13.316311931855699,
+      "n_notas_validas": 6050,
+      "media_tmdb": 6.422743801652894,
+      "mediana_tmdb": 6.5
+    },
+    {
+      "minimo_votos_tmdb": 500,
+      "peliculas": 2056,
+      "porcentaje_catalogo": 4.525345013536416,
+      "n_notas_validas": 2056,
+      "media_tmdb": 6.628258754863814,
+      "mediana_tmdb": 6.6
+    }
+  ],
+  "generos": [
+    {
+      "genero": "Drama",
+      "peliculas": 20244,
+      "n_notas_tmdb": 19372,
+      "media_tmdb": 6.17173755936403,
+      "mediana_tmdb": 6.3,
+      "peliculas_con_rating_movielens": 4604,
+      "porcentaje_catalogo": 44.557920454295335,
+      "porcentaje_con_rating_en_genero": 22.74254099980241
+    },
+    {
+      "genero": "Comedy",
+      "peliculas": 13176,
+      "n_notas_tmdb": 12623,
+      "media_tmdb": 5.966038184266814,
+      "mediana_tmdb": 6.0,
+      "peliculas_con_rating_movielens": 3366,
+      "porcentaje_catalogo": 29.000946448616645,
+      "porcentaje_con_rating_en_genero": 25.546448087431695
+    },
+    {
+      "genero": "Thriller",
+      "peliculas": 7619,
+      "n_notas_tmdb": 7463,
+      "media_tmdb": 5.733538791370763,
+      "mediana_tmdb": 5.9,
+      "peliculas_con_rating_movielens": 1997,
+      "porcentaje_catalogo": 16.769748860960096,
+      "porcentaje_con_rating_en_genero": 26.21078881743011
+    },
+    {
+      "genero": "Romance",
+      "peliculas": 6730,
+      "n_notas_tmdb": 6476,
+      "media_tmdb": 6.03120753551575,
+      "mediana_tmdb": 6.1,
+      "peliculas_con_rating_movielens": 1843,
+      "porcentaje_catalogo": 14.81302137213039,
+      "porcentaje_con_rating_en_genero": 27.38484398216939
+    },
+    {
+      "genero": "Action",
+      "peliculas": 6592,
+      "n_notas_tmdb": 6408,
+      "media_tmdb": 5.745162297128589,
+      "mediana_tmdb": 5.9,
+      "peliculas_con_rating_movielens": 1749,
+      "porcentaje_catalogo": 14.509277397486409,
+      "porcentaje_con_rating_en_genero": 26.532160194174757
+    },
+    {
+      "genero": "Horror",
+      "peliculas": 4671,
+      "n_notas_tmdb": 4600,
+      "media_tmdb": 5.311021739130435,
+      "mediana_tmdb": 5.4,
+      "peliculas_con_rating_movielens": 912,
+      "porcentaje_catalogo": 10.281073228710408,
+      "porcentaje_con_rating_en_genero": 19.524727039177908
+    },
+    {
+      "genero": "Crime",
+      "peliculas": 4304,
+      "n_notas_tmdb": 4149,
+      "media_tmdb": 6.0972282477705475,
+      "mediana_tmdb": 6.2,
+      "peliculas_con_rating_movielens": 1245,
+      "porcentaje_catalogo": 9.47329033962098,
+      "porcentaje_con_rating_en_genero": 28.926579925650557
+    },
+    {
+      "genero": "Documentary",
+      "peliculas": 3930,
+      "n_notas_tmdb": 3440,
+      "media_tmdb": 6.652470930232558,
+      "mediana_tmdb": 6.9,
+      "peliculas_con_rating_movielens": 457,
+      "porcentaje_catalogo": 8.650100147469901,
+      "porcentaje_con_rating_en_genero": 11.62849872773537
+    },
+    {
+      "genero": "Adventure",
+      "peliculas": 3490,
+      "n_notas_tmdb": 3380,
+      "media_tmdb": 5.872692307692308,
+      "mediana_tmdb": 6.0,
+      "peliculas_con_rating_movielens": 1193,
+      "porcentaje_catalogo": 7.681641097880395,
+      "porcentaje_con_rating_en_genero": 34.183381088825215
+    },
+    {
+      "genero": "Science Fiction",
+      "peliculas": 3044,
+      "n_notas_tmdb": 2976,
+      "media_tmdb": 5.46676747311828,
+      "mediana_tmdb": 5.6,
+      "peliculas_con_rating_movielens": 858,
+      "porcentaje_catalogo": 6.69997578852376,
+      "porcentaje_con_rating_en_genero": 28.18659658344284
+    },
+    {
+      "genero": "Family",
+      "peliculas": 2767,
+      "n_notas_tmdb": 2683,
+      "media_tmdb": 5.933768169959001,
+      "mediana_tmdb": 6.0,
+      "peliculas_con_rating_movielens": 857,
+      "porcentaje_catalogo": 6.090286795941276,
+      "porcentaje_con_rating_en_genero": 30.97217202746657
+    },
+    {
+      "genero": "Mystery",
+      "peliculas": 2464,
+      "n_notas_tmdb": 2406,
+      "media_tmdb": 5.95980881130507,
+      "mediana_tmdb": 6.0,
+      "peliculas_con_rating_movielens": 644,
+      "porcentaje_catalogo": 5.4233706777012305,
+      "porcentaje_con_rating_en_genero": 26.136363636363637
+    },
+    {
+      "genero": "Fantasy",
+      "peliculas": 2309,
+      "n_notas_tmdb": 2259,
+      "media_tmdb": 5.9189464364763165,
+      "mediana_tmdb": 6.0,
+      "peliculas_con_rating_movielens": 750,
+      "porcentaje_catalogo": 5.082208967050382,
+      "porcentaje_con_rating_en_genero": 32.481593763534
+    },
+    {
+      "genero": "Animation",
+      "peliculas": 1931,
+      "n_notas_tmdb": 1880,
+      "media_tmdb": 6.446170212765957,
+      "mediana_tmdb": 6.5,
+      "peliculas_con_rating_movielens": 440,
+      "porcentaje_catalogo": 4.250214601721216,
+      "porcentaje_con_rating_en_genero": 22.78612118073537
+    },
+    {
+      "genero": "Foreign",
+      "peliculas": 1619,
+      "n_notas_tmdb": 1554,
+      "media_tmdb": 5.975546975546975,
+      "mediana_tmdb": 6.1,
+      "peliculas_con_rating_movielens": 104,
+      "porcentaje_catalogo": 3.5634890938304755,
+      "porcentaje_con_rating_en_genero": 6.423718344657196
+    },
+    {
+      "genero": "Music",
+      "peliculas": 1597,
+      "n_notas_tmdb": 1483,
+      "media_tmdb": 6.332164531355361,
+      "mediana_tmdb": 6.4,
+      "peliculas_con_rating_movielens": 449,
+      "porcentaje_catalogo": 3.5150661413510003,
+      "porcentaje_con_rating_en_genero": 28.115216030056356
+    },
+    {
+      "genero": "History",
+      "peliculas": 1398,
+      "n_notas_tmdb": 1342,
+      "media_tmdb": 6.411028315946349,
+      "mediana_tmdb": 6.5,
+      "peliculas_con_rating_movielens": 340,
+      "porcentaje_catalogo": 3.0770585257412013,
+      "porcentaje_con_rating_en_genero": 24.320457796852647
+    },
+    {
+      "genero": "War",
+      "peliculas": 1322,
+      "n_notas_tmdb": 1271,
+      "media_tmdb": 6.283398898505114,
+      "mediana_tmdb": 6.4,
+      "peliculas_con_rating_movielens": 271,
+      "porcentaje_catalogo": 2.9097792353575596,
+      "porcentaje_con_rating_en_genero": 20.499243570347957
+    },
+    {
+      "genero": "Western",
+      "peliculas": 1042,
+      "n_notas_tmdb": 943,
+      "media_tmdb": 5.709650053022269,
+      "mediana_tmdb": 5.9,
+      "peliculas_con_rating_movielens": 171,
+      "porcentaje_catalogo": 2.2934871128915106,
+      "porcentaje_con_rating_en_genero": 16.410748560460654
+    },
+    {
+      "genero": "TV Movie",
+      "peliculas": 766,
+      "n_notas_tmdb": 711,
+      "media_tmdb": 5.640365682137834,
+      "mediana_tmdb": 5.8,
+      "peliculas_con_rating_movielens": 36,
+      "porcentaje_catalogo": 1.685999163603548,
+      "porcentaje_con_rating_en_genero": 4.699738903394256
+    }
+  ],
+  "correlaciones": [
+    {
+      "campo_a": "release_year",
+      "campo_b": "runtime",
+      "n_pares": 43568,
+      "rho_spearman": 0.05445640651503933
+    },
+    {
+      "campo_a": "release_year",
+      "campo_b": "vote_average",
+      "n_pares": 42503,
+      "rho_spearman": -0.03667201882604858
+    },
+    {
+      "campo_a": "release_year",
+      "campo_b": "vote_count",
+      "n_pares": 45349,
+      "rho_spearman": 0.19681421171554228
+    },
+    {
+      "campo_a": "release_year",
+      "campo_b": "popularity",
+      "n_pares": 45349,
+      "rho_spearman": 0.185679099393425
+    },
+    {
+      "campo_a": "release_year",
+      "campo_b": "budget",
+      "n_pares": 8876,
+      "rho_spearman": 0.12132913122077976
+    },
+    {
+      "campo_a": "release_year",
+      "campo_b": "revenue",
+      "n_pares": 7397,
+      "rho_spearman": 0.023807515860934835
+    },
+    {
+      "campo_a": "runtime",
+      "campo_b": "vote_average",
+      "n_pares": 41166,
+      "rho_spearman": 0.1568902181413581
+    },
+    {
+      "campo_a": "runtime",
+      "campo_b": "vote_count",
+      "n_pares": 43618,
+      "rho_spearman": 0.25893535364989057
+    },
+    {
+      "campo_a": "runtime",
+      "campo_b": "popularity",
+      "n_pares": 43618,
+      "rho_spearman": 0.27711629449203445
+    },
+    {
+      "campo_a": "runtime",
+      "campo_b": "budget",
+      "n_pares": 8809,
+      "rho_spearman": 0.37182039480767304
+    },
+    {
+      "campo_a": "runtime",
+      "campo_b": "revenue",
+      "n_pares": 7371,
+      "rho_spearman": 0.263605297836581
+    },
+    {
+      "campo_a": "vote_average",
+      "campo_b": "vote_count",
+      "n_pares": 42537,
+      "rho_spearman": 0.17091940518314824
+    },
+    {
+      "campo_a": "vote_average",
+      "campo_b": "popularity",
+      "n_pares": 42537,
+      "rho_spearman": 0.10851111401115134
+    },
+    {
+      "campo_a": "vote_average",
+      "campo_b": "budget",
+      "n_pares": 8790,
+      "rho_spearman": 0.03303956193026472
+    },
+    {
+      "campo_a": "vote_average",
+      "campo_b": "revenue",
+      "n_pares": 7361,
+      "rho_spearman": 0.1111431774005357
+    },
+    {
+      "campo_a": "vote_count",
+      "campo_b": "popularity",
+      "n_pares": 45433,
+      "rho_spearman": 0.8937831544888546
+    },
+    {
+      "campo_a": "vote_count",
+      "campo_b": "budget",
+      "n_pares": 8880,
+      "rho_spearman": 0.6656254444875588
+    },
+    {
+      "campo_a": "vote_count",
+      "campo_b": "revenue",
+      "n_pares": 7398,
+      "rho_spearman": 0.7300573061519369
+    },
+    {
+      "campo_a": "popularity",
+      "campo_b": "budget",
+      "n_pares": 8880,
+      "rho_spearman": 0.614785363152194
+    },
+    {
+      "campo_a": "popularity",
+      "campo_b": "revenue",
+      "n_pares": 7398,
+      "rho_spearman": 0.6018867084180514
+    },
+    {
+      "campo_a": "budget",
+      "campo_b": "revenue",
+      "n_pares": 5375,
+      "rho_spearman": 0.71047172583266
+    }
+  ],
+  "alertas": {
+    "fechas_posteriores_version": 13,
+    "fecha_minima": "1874-12-09",
+    "fecha_maxima": "2020-12-16",
+    "duraciones_mayores_300_min": 108,
+    "finanzas_ambas_disponibles": 5375,
+    "finanzas_ambas_pct": 11.830607708053618
+  },
+  "metodo": {
+    "imputacion": "ninguna",
+    "desviacion": "muestral, ddof=1",
+    "cuantiles": "interpolación lineal",
+    "correlacion": "Spearman, casos completos por pareja, mínimo 3 observaciones; constantes = null",
+    "nota_tmdb_media": "media simple de promedios por película, sin ponderar por vote_count",
+    "nota_movielens_media": "media de valoraciones individuales; usuarios activos aportan más filas",
+    "porcentajes_genero": "denominador: catálogo completo; pertenencias múltiples, no suman 100%",
+    "top10_concentracion": "ceil(10% × películas con ratings), orden por número de ratings y TMDB id",
+    "umbral_modelado": "pendiente; la tabla de sensibilidad no filtra los datos"
+  }
+}

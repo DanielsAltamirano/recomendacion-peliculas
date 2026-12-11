@@ -1,0 +1,154 @@
+{
+  "eda_version": "3.0.0",
+  "contract_version": "2.0.0",
+  "generated_at_utc": "2026-12-11T10:14:14.412519+00:00",
+  "inputs": {
+    "data/processed/movies_clean.csv": {
+      "sha256": "db55627bea9fac0d810b372094ba2a2aa89923bf997d99042c5c6987c0a02efe",
+      "bytes": 29283868
+    },
+    "data/processed/ratings_clean.csv": {
+      "sha256": "0fe285955935982ce1a2e357d6d35912b49c90c3fa44a4fce1fe7fffbf39c174",
+      "bytes": 3417392
+    },
+    "data/processed/links_clean.csv": {
+      "sha256": "eeef62a649fa714fc51438721448728fcd86d49caece72362d51025599fff209",
+      "bytes": 217774
+    },
+    "data/processed/schema.json": {
+      "sha256": "27c2e639b490a4388bc6b985701fed04069fa0240d0361634ac226a590a3d071",
+      "bytes": 10226
+    }
+  },
+  "implementation": {
+    "backend/eda.py": "6406a8fc4fe7352b6410c88dadc3592ecc596c25c972b3d9bf9e06ebe2b77330"
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "matplotlib": "3.10.8"
+  },
+  "outputs": {
+    "eda_report.md": {
+      "sha256": "6ec45b10028889bcc6aac1aecabc8c12ddc768fec9180941c94e6daecbb64217",
+      "bytes": 9265
+    },
+    "figuras/01_faltantes.png": {
+      "sha256": "87751e7c4648fc529b7235ac86766d9ee4f68da94b0a8e3d1a98f13f09581044",
+      "bytes": 118823
+    },
+    "figuras/02_calificaciones.png": {
+      "sha256": "f8bec0758b0abcb149054365f1ba0778f9e2fc6535e25960f0878f2a3bc46fbb",
+      "bytes": 84507
+    },
+    "figuras/03_generos.png": {
+      "sha256": "b7d1878897c056236428c1e8c99953d31c0a7e8fab807d6b88f9fd18671c1854",
+      "bytes": 143353
+    },
+    "figuras/04_anios_idiomas.png": {
+      "sha256": "b935b1f20637234c9eed37fc4a2af77ad24fdc569420a14b9bc7a7e2496e3f1a",
+      "bytes": 86766
+    },
+    "figuras/05_duracion_popularidad_votos.png": {
+      "sha256": "b6f64b4692b206aabbc4f7526d7ee516a0398edebe6813164d4718ebc80d8ec1",
+      "bytes": 95203
+    },
+    "figuras/06_actividad.png": {
+      "sha256": "e60d426352166a716d79876db74fc0469a083aed79bc5e1deb2457f92c0d0ed6",
+      "bytes": 72370
+    },
+    "figuras/07_concentracion_tiempo.png": {
+      "sha256": "7eaa6aa2a0bffd545cf906926f051867c70e148686947ef19cbee1b78ffadb36",
+      "bytes": 120468
+    },
+    "figuras/08_correlaciones.png": {
+      "sha256": "0090c69a184ff54539a190859d965b79d692c94099c186b8b0fac5d63e95e148",
+      "bytes": 244668
+    },
+    "figuras/09_sensibilidad_votos.png": {
+      "sha256": "d7f31becaf7229eeef4a75a15719f43e52780ae5486634fc0424f075cdd25f20",
+      "bytes": 90741
+    },
+    "metricas_eda.json": {
+      "sha256": "dcb4291fc6f0145199426907bc46751672c2da2ff7665f549073b8461ceb0e61",
+      "bytes": 21009
+    },
+    "tablas/actividad_peliculas.csv": {
+      "sha256": "a1cf2a872aa4359255ef7252bddb26ca08d45935324da229c11f53ce27878407",
+      "bytes": 1339095
+    },
+    "tablas/actividad_usuarios.csv": {
+      "sha256": "c7ffbda836cd8af7cf95249627575585fafd8022522e31bad139301659f5e4e9",
+      "bytes": 26285
+    },
+    "tablas/banderas_calidad.csv": {
+      "sha256": "18773c1b160e56a288efb92cfcfb4ecfb7f2f96bf342df7e2aee6531d8f814fe",
+      "bytes": 603
+    },
+    "tablas/calificaciones_movielens.csv": {
+      "sha256": "b9f7ad300ac830c8d4536f6750687d24e9ac1b13ce14040e9f8d61ede1da0799",
+      "bytes": 248
+    },
+    "tablas/calificaciones_por_anio.csv": {
+      "sha256": "29f08c98dd6e8bc27c488f604a373c9ed4a48e52367845a710d585fc65ad4717",
+      "bytes": 240
+    },
+    "tablas/calificaciones_tmdb.csv": {
+      "sha256": "0c362cb71b6bf33a28e1ce6666fe3957ef34a306c8d37347afabb85fe2912687",
+      "bytes": 669
+    },
+    "tablas/cobertura_contenido.csv": {
+      "sha256": "44c124032d0b001325288583d169712bcace10431857ac79685e9f53e809afe7",
+      "bytes": 280
+    },
+    "tablas/concentracion_valoraciones.csv": {
+      "sha256": "0ec6d1c4ddc9bf765f1855920816fcb971f5f5282e2a36487d7b8096551e931b",
+      "bytes": 330662
+    },
+    "tablas/correlaciones_n.csv": {
+      "sha256": "b40926856b9e904049c105a3bcb1b13ce58355fd25ca0d041a6ce35a194d7376",
+      "bytes": 418
+    },
+    "tablas/correlaciones_pares.csv": {
+      "sha256": "ff45c3b245d485faf54c5074474d93dc9121dbe2f9f67fbf848038309d3665a1",
+      "bytes": 855
+    },
+    "tablas/correlaciones_spearman.csv": {
+      "sha256": "f35083ccba587246e8a7d561bb4038efa740f58f63ec8922aa8bf5df991facca",
+      "bytes": 716
+    },
+    "tablas/descriptivos_catalogo.csv": {
+      "sha256": "fefc1feb95b2b65fed0353fc2ae4b9edbd4ce818d69f94b55bff0a5cdfbc8e12",
+      "bytes": 730
+    },
+    "tablas/duraciones_extremas.csv": {
+      "sha256": "b6c968d051d9b3d8b4d0e99a66452cb1fa74ca62781fafee3aaedd5ad9f3569c",
+      "bytes": 622
+    },
+    "tablas/estrenos_por_anio.csv": {
+      "sha256": "e911ba9c7426c6864deb878fbc88936476eb57672a44c5f9ad015f939eec6221",
+      "bytes": 1171
+    },
+    "tablas/faltantes_catalogo.csv": {
+      "sha256": "4c7a735dd21470d39f4cef3f9abebb774cf59a01cb44d17d653d583d52037686",
+      "bytes": 730
+    },
+    "tablas/fechas_posteriores_snapshot.csv": {
+      "sha256": "ee74f55a5ef431af5d9eac06cfac229fe2532e4aac7e2b2a3609d918e976618f",
+      "bytes": 658
+    },
+    "tablas/generos.csv": {
+      "sha256": "e1a5bf16869c8b718cb0ac868fa9af669b643e682b4d68bcc16dee1a8f039ad9",
+      "bytes": 1371
+    },
+    "tablas/idiomas.csv": {
+      "sha256": "f21068f4c08345462566f57cfc1f04e2abaad6fb479f581085f62bd95bf9e4a8",
+      "bytes": 1821
+    },
+    "tablas/sensibilidad_votos.csv": {
+      "sha256": "fb84efdd3ff98c186e292629c55d47b5bb9625fd26a0315a11b89a4ac19a9776",
+      "bytes": 381
+    }
+  }
+}

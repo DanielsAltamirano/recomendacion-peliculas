@@ -1,0 +1,10 @@
+# Conservar las huellas de los archivos generados al hacer checkout en Windows.
+/data/processed/*.csv text eol=lf
+/data/processed/*.json text eol=lf
+/reports/etl/*.json text eol=lf
+/reports/eda/** text eol=lf
+/reports/eda/figuras/*.png binary
+/notebooks/exploratory_analysis.ipynb text eol=lf
+/backend/eda.py text eol=lf
+/requirements.txt text eol=lf
+/requirements-dev.txt text eol=lf

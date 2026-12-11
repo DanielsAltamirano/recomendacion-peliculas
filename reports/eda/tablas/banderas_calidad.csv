@@ -1,0 +1,15 @@
+bandera,peliculas,porcentaje_catalogo
+revenue_zero_as_unknown,38035,83.71668171
+budget_zero_as_unknown,36553,80.45473554
+rating_without_votes_as_unknown,2896,6.374221381
+empty_genres,2442,5.374947725
+runtime_zero_as_unknown,1558,3.429225453
+missing_overview,959,2.110800519
+missing_poster_path,383,0.8429995818
+missing_runtime,257,0.5656681267
+zero_rating_with_votes_preserved,99,0.2179032862
+missing_release_date,84,0.1848876367
+duplicate_id_resolved,29,0.06383025554
+release_after_dataset_version_date,13,0.02861356283
+missing_original_language,11,0.02421147624
+split_record_repaired,3,0.006603129884

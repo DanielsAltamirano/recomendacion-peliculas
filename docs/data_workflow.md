@@ -1,0 +1,18 @@
+# Preparación y análisis de datos
+
+Entorno recomendado: Python 3.12 de 64 bits. Desde la raíz del repositorio:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+.\.venv\Scripts\python.exe scripts/adquirir_datos.py
+.\.venv\Scripts\python.exe scripts/validar_datos.py
+.\.venv\Scripts\python.exe -m backend.etl_eda
+.\.venv\Scripts\python.exe -m backend.eda
+.\.venv\Scripts\python.exe -m backend.eda --verify
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Los originales permanecen en `data/raw/`. Los datos procesados y su esquema están en `data/processed/`. La auditoría de fuentes está en `reports/data_validation.md`, las evidencias de limpieza en `reports/etl/` y el análisis en `reports/eda/`.
+
+Para trabajar con Jupyter, instalar también `requirements-dev.txt` y abrir `notebooks/exploratory_analysis.ipynb`. Consultar [fuentes y condiciones de uso](data_sources.md), [metodología ETL](data_methodology.md), [contrato de integración](data_integration.md) y [metodología EDA](eda_methodology.md).
