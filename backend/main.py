@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import Optional
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -22,6 +22,10 @@ from backend.services.ml_adapter import (
     get_evaluation,
     predict_outcome,
 )
+from backend.services.catalog_service import (
+    get_full_catalog_count,
+    query_catalog,
+)
 from backend.services.probabilistic_adapter import (
     is_probabilistic_connected,
     get_summary,
@@ -30,6 +34,7 @@ from backend.services.probabilistic_adapter import (
 from backend.services.tmdb_service import (
     enrich_movies_with_tmdb,
     is_tmdb_configured,
+    resolve_live_poster,
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -48,6 +53,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def no_cache_frontend_assets(request: Request, call_next):
+    """Evita que el navegador sirva versiones cacheadas de módulos JS, CSS o HTML."""
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.startswith("/js/") or path.startswith("/css/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return response
 
 
 @app.get("/api/health")
@@ -77,7 +92,51 @@ async def get_movies(
 ):
     movies = list_catalog(query=q, genre=genre, limit=limit)
     movies = await enrich_movies_with_tmdb(movies)
-    return {"count": len(movies), "total_catalog": get_catalog_count(), "movies": movies}
+    return {"count": len(movies), "total_catalog": get_full_catalog_count(), "movies": movies}
+
+
+@app.get("/api/catalog")
+async def get_full_catalog(
+    q: Optional[str] = Query(None, description="Búsqueda por título o año"),
+    genre: Optional[str] = Query(None, description="Filtrar por categoría/género"),
+    sort: str = Query(
+        "popular_desc",
+        description="Orden: popular_desc | rating_desc | rating_asc | alpha_asc | alpha_desc | year_desc",
+    ),
+    watch_filter: str = Query("all", description="Filtro vistas: all | watched | unwatched"),
+    watched_ids: Optional[str] = Query(None, description="IDs vistos separados por coma"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(30, ge=10, le=60),
+):
+    parsed_watched = []
+    if watched_ids:
+        for part in watched_ids.split(","):
+            part = part.strip()
+            if part.lstrip("-").isdigit():
+                parsed_watched.append(int(part))
+
+    res = query_catalog(
+        q=q,
+        genre=genre,
+        sort=sort,
+        watch_filter=watch_filter,
+        watched_ids=parsed_watched,
+        page=page,
+        page_size=page_size,
+    )
+    res["movies"] = await enrich_movies_with_tmdb(res["movies"])
+    return res
+
+
+@app.get("/api/poster")
+async def get_live_poster(
+    title: str = Query(..., min_length=1),
+    tmdb_id: Optional[int] = Query(None),
+    imdb_id: Optional[str] = Query(None),
+    year: Optional[int] = Query(None),
+):
+    url = await resolve_live_poster(tmdb_id=tmdb_id, title=title, year=year, imdb_id=imdb_id)
+    return {"poster_url": url}
 
 
 @app.post("/api/recommendations", response_model=RecommendationResponse)

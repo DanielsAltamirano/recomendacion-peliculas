@@ -25,6 +25,35 @@ export const ApiClient = {
     params.set("limit", String(limit));
     return request(`/api/movies?${params.toString()}`);
   },
+  getCatalog: ({
+    q = "",
+    genre = "",
+    sort = "popular_desc",
+    watchFilter = "all",
+    watchedIds = [],
+    page = 1,
+    pageSize = 30,
+  } = {}) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (genre && genre !== "Todos") params.set("genre", genre);
+    params.set("sort", sort);
+    params.set("watch_filter", watchFilter);
+    if (watchFilter !== "all" && watchedIds.length) {
+      params.set("watched_ids", watchedIds.join(","));
+    }
+    params.set("page", String(page));
+    params.set("page_size", String(pageSize));
+    return request(`/api/catalog?${params.toString()}`);
+  },
+  resolvePoster: ({ tmdbId = null, imdbId = null, title, year = null }) => {
+    const params = new URLSearchParams();
+    params.set("title", title);
+    if (tmdbId) params.set("tmdb_id", String(tmdbId));
+    if (imdbId) params.set("imdb_id", String(imdbId));
+    if (year) params.set("year", String(year));
+    return request(`/api/poster?${params.toString()}`);
+  },
   getRecommendations: (payload) =>
     request("/api/recommendations", {
       method: "POST",

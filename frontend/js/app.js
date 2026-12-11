@@ -1,5 +1,5 @@
-import { ApiClient } from "./api.js";
-import { resolvePosterUrl, generateFallbackPoster } from "./posters.js";
+import { ApiClient } from "./api.js?v=5";
+import { resolvePosterUrl, generateFallbackPoster } from "./posters.js?v=5";
 import {
   renderRatingDistributionChart,
   renderGenreRatingsChart,
@@ -7,7 +7,7 @@ import {
   renderRankingComparisonChart,
   refreshAllChartThemes,
   resizeAllCharts,
-} from "./charts.js";
+} from "./charts.js?v=5";
 import {
   getProfile,
   setProfileName,
@@ -24,7 +24,7 @@ import {
   getLibraryMovies,
   getTopAffinityGenres,
   getProfileInitials,
-} from "./profile.js";
+} from "./profile.js?v=5";
 
 const ICONS = {
   bookmark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 011 1v15l-7-4-7 4V5a1 1 0 011-1z"/></svg>`,
@@ -69,12 +69,22 @@ const state = {
   heroPaused: false,
   activeView: "discover",
   libraryTab: "watchlist",
+  catalog: {
+    q: "",
+    genre: "Todos",
+    sort: "popular_desc",
+    watchFilter: "all",
+    page: 1,
+    pageSize: 30,
+    totalPages: 1,
+  },
   probSummary: null,
   lastBayesResult: null,
   mlEval: null,
   modalMovie: null,
   loadedTabs: {
     discover: true,
+    catalog: false,
     library: false,
     probabilistic: false,
     ml: false,
@@ -83,6 +93,93 @@ const state = {
 };
 
 let _scrollObserver = null;
+const _livePosterCache = new Map();
+const _posterInFlightMap = new Map();
+const _posterQueue = [];
+let _posterActiveCount = 0;
+
+function getPosterKey(movie) {
+  return `${movie?.imdbId || movie?.tmdbId || ""}|${String(movie?.title || "").toLowerCase()}|${movie?.year || ""}`;
+}
+
+function applyResolvedPoster(imgEl, posterKey, movie, url) {
+  if (!url) return;
+  movie.poster_url = url;
+  const preload = new Image();
+  preload.onload = () => {
+    if (imgEl.isConnected && imgEl.dataset.posterKey === posterKey) {
+      imgEl.onerror = null;
+      imgEl.src = url;
+    }
+  };
+  preload.src = url;
+}
+
+function enqueuePosterRecovery(movie, imgEl, posterKey) {
+  if (!movie || !movie.title || !imgEl) return;
+
+  if (_livePosterCache.has(posterKey)) {
+    const cachedUrl = _livePosterCache.get(posterKey);
+    if (cachedUrl) {
+      applyResolvedPoster(imgEl, posterKey, movie, cachedUrl);
+    }
+    return;
+  }
+
+  if (_posterInFlightMap.has(posterKey)) {
+    _posterInFlightMap.get(posterKey).then((url) => {
+      if (url) applyResolvedPoster(imgEl, posterKey, movie, url);
+    });
+    return;
+  }
+
+  _posterQueue.push({ posterKey, movie, imgEl });
+  drainPosterQueue();
+}
+
+function drainPosterQueue() {
+  while (_posterActiveCount < 6 && _posterQueue.length > 0) {
+    const job = _posterQueue.shift();
+    if (_livePosterCache.has(job.posterKey)) {
+      const cached = _livePosterCache.get(job.posterKey);
+      if (cached) applyResolvedPoster(job.imgEl, job.posterKey, job.movie, cached);
+      continue;
+    }
+    if (_posterInFlightMap.has(job.posterKey)) {
+      _posterInFlightMap.get(job.posterKey).then((url) => {
+        if (url) applyResolvedPoster(job.imgEl, job.posterKey, job.movie, url);
+      });
+      continue;
+    }
+
+    _posterActiveCount += 1;
+    const reqPromise = ApiClient.resolvePoster({
+      tmdbId: job.movie.tmdbId || null,
+      imdbId: job.movie.imdbId || null,
+      title: job.movie.title,
+      year: job.movie.year || null,
+    })
+      .then((res) => {
+        const url = res?.poster_url || null;
+        _livePosterCache.set(job.posterKey, url);
+        return url;
+      })
+      .catch(() => {
+        _livePosterCache.set(job.posterKey, null);
+        return null;
+      })
+      .finally(() => {
+        _posterInFlightMap.delete(job.posterKey);
+        _posterActiveCount -= 1;
+        drainPosterQueue();
+      });
+
+    _posterInFlightMap.set(job.posterKey, reqPromise);
+    reqPromise.then((url) => {
+      if (url) applyResolvedPoster(job.imgEl, job.posterKey, job.movie, url);
+    });
+  }
+}
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -93,15 +190,36 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function attachImageFallback(imgEl, fallbackSrc) {
-  if (!imgEl) return;
-  imgEl.addEventListener(
-    "error",
-    () => {
+function bindMoviePoster(imgEl, movie) {
+  if (!imgEl || !movie) return;
+  const posterKey = getPosterKey(movie);
+  const fallbackSrc = generateFallbackPoster(movie);
+  imgEl.dataset.posterKey = posterKey;
+
+  const cachedLive = _livePosterCache.get(posterKey);
+  if (cachedLive) {
+    imgEl.onerror = () => {
+      imgEl.onerror = null;
       imgEl.src = fallbackSrc;
-    },
-    { once: true }
-  );
+    };
+    imgEl.src = cachedLive;
+    return;
+  }
+
+  if (!movie.poster_url) {
+    imgEl.onerror = null;
+    imgEl.src = fallbackSrc;
+    enqueuePosterRecovery(movie, imgEl, posterKey);
+    return;
+  }
+
+  const candidateSrc = resolvePosterUrl(movie);
+  imgEl.onerror = () => {
+    imgEl.onerror = null;
+    imgEl.src = fallbackSrc;
+    enqueuePosterRecovery(movie, imgEl, posterKey);
+  };
+  imgEl.src = candidateSrc;
 }
 
 function triggerPopBounce(el) {
@@ -250,7 +368,12 @@ async function switchToView(target) {
   views.forEach((v) => v.classList.toggle("active", v.id === `view-${target}`));
   requestAnimationFrame(() => updateNavIndicator(targetTab));
 
-  if (target === "library") {
+  if (target === "catalog") {
+    if (!state.loadedTabs.catalog) {
+      state.loadedTabs.catalog = true;
+      await initCatalogView();
+    }
+  } else if (target === "library") {
     if (!state.loadedTabs.library) {
       state.loadedTabs.library = true;
       initLibraryControls();
@@ -383,6 +506,9 @@ function syncAllProfileUI(shouldRefreshRecs = false) {
   if (state.loadedTabs.library) {
     renderLibraryView();
   }
+  if (state.activeView === "catalog" && state.catalog.watchFilter !== "all") {
+    loadCatalogPage(state.catalog.page);
+  }
   if (shouldRefreshRecs) {
     runRecommendations();
   }
@@ -459,11 +585,8 @@ function renderCurrentHeroSlide(animate = false) {
   const synEl = document.getElementById("heroSynopsis");
   const genresEl = document.getElementById("heroGenres");
 
-  const posterSrc = resolvePosterUrl(movie);
-  const fallbackSrc = generateFallbackPoster(movie);
   if (posterEl) {
-    posterEl.src = posterSrc;
-    attachImageFallback(posterEl, fallbackSrc);
+    bindMoviePoster(posterEl, movie);
   }
 
   const isSeed = Number(movie.movieId) === Number(state.selectedMovieId);
@@ -749,16 +872,15 @@ function initLiveSearch() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "search-result-item";
-      const poster = resolvePosterUrl(m);
       const fallback = generateFallbackPoster(m);
       btn.innerHTML = `
-        <img class="search-result-thumb" src="${poster}" alt="${escapeHtml(m.title)}" />
+        <img class="search-result-thumb" src="${fallback}" alt="${escapeHtml(m.title)}" />
         <div class="search-result-info">
           <div class="search-result-title">${escapeHtml(m.title)}</div>
           <div class="search-result-meta">${m.year} · ★ ${Number(m.avg_rating).toFixed(1)} · ${escapeHtml((m.genres || []).slice(0, 2).join(", "))}</div>
         </div>
       `;
-      attachImageFallback(btn.querySelector("img"), fallback);
+      bindMoviePoster(btn.querySelector("img"), m);
       btn.addEventListener("click", () => {
         if (!state.movies.some((x) => x.movieId === m.movieId)) {
           state.movies.unshift(m);
@@ -919,8 +1041,8 @@ async function initDiscover() {
   }
 }
 
-function renderSkeletonGrid(count = 5) {
-  const grid = document.getElementById("moviesGrid");
+function renderSkeletonGrid(count = 5, gridId = "moviesGrid") {
+  const grid = document.getElementById(gridId);
   if (!grid) return;
   grid.innerHTML = "";
   for (let i = 0; i < count; i += 1) {
@@ -941,7 +1063,6 @@ function buildMovieCard(movie, index, { showRank = true, extraClass = "" } = {})
   card.dataset.movieCardId = String(movie.movieId);
   card.style.setProperty("--i", String(Math.min(index, 12)));
 
-  const posterSrc = resolvePosterUrl(movie);
   const fallbackSrc = generateFallbackPoster(movie);
   const matchPct = Math.round((movie.similarity_score || 0.78) * 100);
   const safeTitle = escapeHtml(movie.title);
@@ -953,7 +1074,7 @@ function buildMovieCard(movie, index, { showRank = true, extraClass = "" } = {})
 
   card.innerHTML = `
     <div class="poster-wrapper">
-      <img src="${posterSrc}" alt="${safeTitle}" loading="lazy" />
+      <img src="${fallbackSrc}" alt="${safeTitle}" loading="lazy" />
       ${showRank ? `<span class="rank-pill">#${index + 1}</span>` : ""}
       ${movie.similarity_score != null ? `<span class="match-pill">${matchPct}% Match</span>` : ""}
       <span class="watched-ribbon ${showRank ? "has-rank" : ""}" ${watched ? "" : "hidden"}>${ICONS.check} Vista</span>
@@ -981,7 +1102,7 @@ function buildMovieCard(movie, index, { showRank = true, extraClass = "" } = {})
     </div>
   `;
 
-  attachImageFallback(card.querySelector("img"), fallbackSrc);
+  bindMoviePoster(card.querySelector("img"), movie);
   attachPosterTilt(card);
 
   card.querySelectorAll("[data-action]").forEach((btn) => {
@@ -1048,19 +1169,18 @@ function renderCompareView(primaryRes, baselineRes) {
     items.forEach((m, idx) => {
       const row = document.createElement("div");
       row.className = "compare-row";
-      const poster = resolvePosterUrl(m);
       const fallback = generateFallbackPoster(m);
       const matchPct = Math.round((m.similarity_score || 0.75) * 100);
       row.innerHTML = `
         <span class="compare-rank">#${idx + 1}</span>
-        <img class="compare-thumb" src="${poster}" alt="${escapeHtml(m.title)}" />
+        <img class="compare-thumb" src="${fallback}" alt="${escapeHtml(m.title)}" />
         <div class="compare-info">
           <div class="compare-title">${escapeHtml(m.title)}</div>
           <div class="compare-sub">${m.year} · ★ ${Number(m.avg_rating).toFixed(2)} · ${escapeHtml((m.genres || []).slice(0, 2).join(", "))}</div>
         </div>
         <span class="badge badge-emerald">${matchPct}%</span>
       `;
-      attachImageFallback(row.querySelector("img"), fallback);
+      bindMoviePoster(row.querySelector("img"), m);
       row.addEventListener("click", () => openMovieModal(m));
       list.appendChild(row);
     });
@@ -1359,6 +1479,157 @@ function renderLibraryView() {
   grid.appendChild(frag);
 }
 
+/* ---------- Catálogo Completo (45,433 películas con orden y filtros) ---------- */
+async function initCatalogView() {
+  const genreSelect = document.getElementById("catalogGenreSelect");
+  const sortSelect = document.getElementById("catalogSortSelect");
+  const searchInput = document.getElementById("catalogSearchInput");
+  const watchSegment = document.getElementById("catalogWatchSegment");
+
+  if (genreSelect && state.genres.length) {
+    genreSelect.innerHTML =
+      `<option value="Todos">Todas las categorías</option>` +
+      state.genres.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+    genreSelect.value = state.catalog.genre;
+  }
+
+  let searchTimer = null;
+  searchInput?.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.catalog.q = searchInput.value.trim();
+      loadCatalogPage(1);
+    }, 240);
+  });
+
+  sortSelect?.addEventListener("change", () => {
+    state.catalog.sort = sortSelect.value;
+    loadCatalogPage(1);
+  });
+
+  genreSelect?.addEventListener("change", () => {
+    state.catalog.genre = genreSelect.value;
+    loadCatalogPage(1);
+  });
+
+  watchSegment?.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.catalog.watchFilter = btn.dataset.watch;
+      watchSegment.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      loadCatalogPage(1);
+    });
+  });
+
+  await loadCatalogPage(1);
+}
+
+function renderCatalogPagination() {
+  const bar = document.getElementById("catalogPagination");
+  if (!bar) return;
+  const { page, totalPages } = state.catalog;
+  if (totalPages <= 1) {
+    bar.innerHTML = "";
+    return;
+  }
+
+  bar.innerHTML = "";
+  const makeBtn = (label, targetPage, disabled = false, active = false) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `page-btn ${active ? "active" : ""}`.trim();
+    btn.textContent = label;
+    btn.disabled = disabled;
+    if (!disabled && !active) {
+      btn.addEventListener("click", () => {
+        loadCatalogPage(targetPage);
+        document.getElementById("view-catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    return btn;
+  };
+
+  bar.appendChild(makeBtn("Anterior", page - 1, page <= 1));
+
+  const startPage = Math.max(1, page - 2);
+  const endPage = Math.min(totalPages, page + 2);
+  if (startPage > 1) {
+    bar.appendChild(makeBtn("1", 1));
+    if (startPage > 2) {
+      const dots = document.createElement("span");
+      dots.className = "page-info";
+      dots.textContent = "…";
+      bar.appendChild(dots);
+    }
+  }
+  for (let p = startPage; p <= endPage; p += 1) {
+    bar.appendChild(makeBtn(String(p), p, false, p === page));
+  }
+  if (endPage < totalPages) {
+    if (endPage < totalPages - 1) {
+      const dots = document.createElement("span");
+      dots.className = "page-info";
+      dots.textContent = "…";
+      bar.appendChild(dots);
+    }
+    bar.appendChild(makeBtn(totalPages.toLocaleString(), totalPages));
+  }
+
+  bar.appendChild(makeBtn("Siguiente", page + 1, page >= totalPages));
+}
+
+async function loadCatalogPage(page = 1) {
+  const grid = document.getElementById("catalogGrid");
+  const summaryEl = document.getElementById("catalogSummaryText");
+  if (!grid) return;
+
+  renderSkeletonGrid(10, "catalogGrid");
+
+  try {
+    const watchedIds = getProfile().watched;
+    const res = await ApiClient.getCatalog({
+      q: state.catalog.q,
+      genre: state.catalog.genre,
+      sort: state.catalog.sort,
+      watchFilter: state.catalog.watchFilter,
+      watchedIds,
+      page,
+      pageSize: state.catalog.pageSize,
+    });
+
+    state.catalog.page = res.page;
+    state.catalog.totalPages = res.total_pages;
+
+    const genreSelect = document.getElementById("catalogGenreSelect");
+    if (genreSelect && res.genres && res.genres.length && genreSelect.options.length <= 1) {
+      genreSelect.innerHTML =
+        `<option value="Todos">Todas las categorías</option>` +
+        res.genres.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      genreSelect.value = state.catalog.genre;
+    }
+
+    if (summaryEl) {
+      summaryEl.textContent =
+        `Mostrando ${res.movies.length} de ${res.filtered_total.toLocaleString()} resultados (Catálogo total: ${res.total_catalog.toLocaleString()} películas) · Página ${res.page} de ${res.total_pages.toLocaleString()}`;
+    }
+
+    grid.innerHTML = "";
+    if (!res.movies.length) {
+      grid.innerHTML = `<div class="card library-empty"><h3 class="card-title">Sin resultados</h3><p class="card-subtitle">No encontramos películas con esos filtros en el catálogo.</p></div>`;
+      renderCatalogPagination();
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    res.movies.forEach((m, idx) => {
+      frag.appendChild(buildMovieCard(m, idx, { showRank: false }));
+    });
+    grid.appendChild(frag);
+    renderCatalogPagination();
+  } catch (err) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1;color:var(--accent-rose);">Error cargando el catálogo: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
 /* ---------- Modal / Mobile Bottom Sheet ---------- */
 function syncModalActions(movie) {
   const watchBtn = document.getElementById("modalBtnWatchlist");
@@ -1412,11 +1683,8 @@ function initModal() {
 
 function openMovieModal(movie) {
   state.modalMovie = movie;
-  const poster = resolvePosterUrl(movie);
-  const fallback = generateFallbackPoster(movie);
   const modalImg = document.getElementById("modalPosterImg");
-  modalImg.src = poster;
-  attachImageFallback(modalImg, fallback);
+  bindMoviePoster(modalImg, movie);
 
   document.getElementById("modalTitle").textContent = `${movie.title} (${movie.year})`;
   document.getElementById("modalGenres").innerHTML = (movie.genres || [])
