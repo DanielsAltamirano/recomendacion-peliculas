@@ -1,5 +1,7 @@
-# ETL y EDA verificados con Python 3.12.16 (usar Python 3.12 en Windows).
-# Se fijan las bibliotecas de cálculo y gráficas; pip resuelve las transitivas.
+# Procesamiento, análisis y modelado; usar Python 3.12 de 64 bits.
+# Versiones de cálculo fijadas; pip resuelve las dependencias transitivas.
 pandas==2.2.3
 numpy==2.3.5
 matplotlib==3.10.8
+scipy==1.17.0
+scikit-learn==1.8.0

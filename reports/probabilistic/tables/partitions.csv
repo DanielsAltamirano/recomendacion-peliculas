@@ -1,0 +1,4 @@
+﻿partition,rows,positive_rows,positive_fraction
+train,6398,1751,0.2736792747733667
+calibration,1371,375,0.2735229759299781
+test,1371,375,0.2735229759299781

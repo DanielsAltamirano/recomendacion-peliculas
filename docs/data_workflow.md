@@ -16,3 +16,20 @@ py -3.12 -m venv .venv
 Los originales permanecen en `data/raw/`. Los datos procesados y su esquema están en `data/processed/`. La auditoría de fuentes está en `reports/data_validation.md`, las evidencias de limpieza en `reports/etl/` y el análisis en `reports/eda/`.
 
 Para trabajar con Jupyter, instalar también `requirements-dev.txt` y abrir `notebooks/exploratory_analysis.ipynb`. Consultar [fuentes y condiciones de uso](data_sources.md), [metodología ETL](data_methodology.md), [contrato de integración](data_integration.md) y [metodología EDA](eda_methodology.md).
+
+## Modelo probabilístico de calificaciones
+
+El modelo y sus resultados se guardan en `models/probabilistic/` y `reports/probabilistic/`. Para comprobarlos o consultar un perfil de película:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.probabilistic_model --verify
+.\.venv\Scripts\python.exe -m backend.probabilistic_model --predict-file examples/probabilistic_request.json
+```
+
+Para reproducir el entrenamiento con la configuración declarada:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.probabilistic_model --train
+```
+
+La [documentación del modelo probabilístico](probabilistic_model.md) define el objetivo, las particiones, las pruebas estadísticas, las métricas y la interfaz de integración. El notebook `notebooks/probabilistic_analysis.ipynb` permite recorrer las evidencias. El entrenamiento conserva los datos del ETL y regenera únicamente las salidas del modelo.
