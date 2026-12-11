@@ -1,0 +1,64 @@
+======================================================================
+CINE PLUS — COMANDOS ÚTILES DEL SERVIDOR (WINDOWS POWERSHELL)
+======================================================================
+
+0. UBICARSE EN LA CARPETA DEL PROYECTO (ejecutar primero en PowerShell)
+----------------------------------------------------------------------
+cd "c:\Users\djalt\Desktop\10mo Semestre\Ciencia de Datos\recomendacion-peliculas"
+
+
+1. PRENDER EL SERVIDOR
+----------------------------------------------------------------------
+# Opción A: Modo estable para la exposición / demo en vivo (recomendado)
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+# Opción B: Modo desarrollo (recarga automática al editar código Python)
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+
+# Opción C: Exponer en tu red Wi-Fi local (para abrirlo desde tu teléfono)
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+
+
+2. ABRIR EN EL NAVEGADOR / URLS PRINCIPALES
+----------------------------------------------------------------------
+# Abrir Dashboard de Cine Plus en el navegador predeterminado:
+Start-Process "http://127.0.0.1:8000"
+
+- Dashboard Web:      http://127.0.0.1:8000
+- Documentación API:  http://127.0.0.1:8000/docs
+- Estado de módulos:  http://127.0.0.1:8000/api/health
+
+
+3. APAGAR EL SERVIDOR
+----------------------------------------------------------------------
+# Si el servidor está abierto en la terminal actual:
+Presiona Ctrl + C
+
+# Si quedó corriendo en segundo plano en el puerto 8000 (desde otra terminal):
+Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+
+
+4. REINICIAR EL SERVIDOR EN UN SOLO COMANDO
+----------------------------------------------------------------------
+Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }; Start-Sleep -Seconds 1; .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+
+5. COMANDOS EXTRA ÚTILES PARA VERIFICAR ANTES DE LA ENTREGA
+----------------------------------------------------------------------
+# Ver si el servidor responde y si los 3 módulos (Daniels, Cristian, Juan Manuel) están conectados:
+Invoke-RestMethod "http://127.0.0.1:8000/api/health" | ConvertTo-Json -Depth 4
+
+# Verificar que los archivos e integridad SHA-256 del modelo probabilístico estén intactos:
+.\.venv\Scripts\python.exe backend/probabilistic_model.py --verify
+
+# Ver qué proceso está usando el puerto 8000 (por si marca "address already in use"):
+Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | Select-Object LocalAddress, LocalPort, State, OwningProcess
+
+# Reinstalar librerías en el entorno virtual si cambias de computadora:
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+
+6. ATAJOS ÚTILES EN EL NAVEGADOR
+----------------------------------------------------------------------
+- Recargar forzando limpieza de caché JS/CSS: Ctrl + Shift + R
+- Ver/borrar perfiles guardados localmente:   F12 -> Application -> Local Storage -> http://127.0.0.1:8000 (clave: cineplus_profiles_v2)
