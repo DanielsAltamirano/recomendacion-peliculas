@@ -1,0 +1,348 @@
+{
+  "contract_version": "2.0.0",
+  "status": "implemented_and_validated",
+  "source": {
+    "dataset": "rounakbanik/the-movies-dataset",
+    "version": 7
+  },
+  "tables": {
+    "movies_clean.csv": [
+      {
+        "name": "id",
+        "dtype": "Int64",
+        "nullable": false,
+        "description": "Identificador único TMDB; no es movieId de MovieLens",
+        "source": "id",
+        "representation": "entero positivo"
+      },
+      {
+        "name": "title",
+        "dtype": "string",
+        "nullable": false,
+        "description": "Título de la película, Unicode preservado",
+        "source": "title; original_title si falta title",
+        "representation": "texto"
+      },
+      {
+        "name": "original_title",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Título original",
+        "source": "original_title",
+        "representation": "texto"
+      },
+      {
+        "name": "overview",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Sinopsis; espacios normalizados",
+        "source": "overview",
+        "representation": "texto"
+      },
+      {
+        "name": "genres",
+        "dtype": "string",
+        "nullable": false,
+        "description": "Nombres de géneros únicos; taxonomía histórica preservada",
+        "source": "genres",
+        "representation": "array JSON de strings en CSV; array en API"
+      },
+      {
+        "name": "genre_ids",
+        "dtype": "string",
+        "nullable": false,
+        "description": "IDs de género alineados con genres",
+        "source": "genres.id",
+        "representation": "array JSON de enteros"
+      },
+      {
+        "name": "release_date",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Fecha válida del snapshot, sin actualización externa",
+        "source": "release_date",
+        "representation": "YYYY-MM-DD"
+      },
+      {
+        "name": "release_year",
+        "dtype": "Int64",
+        "nullable": true,
+        "description": "Año derivado de release_date",
+        "source": "release_date",
+        "representation": "año"
+      },
+      {
+        "name": "runtime",
+        "dtype": "Float64",
+        "nullable": true,
+        "description": "Duración positiva; cero se interpreta como desconocido",
+        "source": "runtime",
+        "representation": "minutos"
+      },
+      {
+        "name": "vote_average",
+        "dtype": "Float64",
+        "nullable": true,
+        "description": "Promedio TMDB; nulo cuando vote_count es cero o desconocido",
+        "source": "vote_average + validación de vote_count",
+        "representation": "0 a 10"
+      },
+      {
+        "name": "vote_count",
+        "dtype": "Int64",
+        "nullable": true,
+        "description": "Número de votos; cero es un conteo válido",
+        "source": "vote_count",
+        "representation": "votos"
+      },
+      {
+        "name": "popularity",
+        "dtype": "Float64",
+        "nullable": true,
+        "description": "Puntuación histórica de popularidad, sin máximo fijo",
+        "source": "popularity",
+        "representation": "score TMDB"
+      },
+      {
+        "name": "budget",
+        "dtype": "Int64",
+        "nullable": true,
+        "description": "Presupuesto positivo informado; cero pasa a desconocido",
+        "source": "budget",
+        "representation": "importe reportado por la fuente; sin ajuste monetario"
+      },
+      {
+        "name": "revenue",
+        "dtype": "Int64",
+        "nullable": true,
+        "description": "Ingresos positivos informados; cero pasa a desconocido",
+        "source": "revenue",
+        "representation": "importe reportado por la fuente; sin ajuste monetario"
+      },
+      {
+        "name": "poster_path",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Ruta relativa válida de carátula",
+        "source": "poster_path",
+        "representation": "ruta TMDB"
+      },
+      {
+        "name": "poster_url",
+        "dtype": "string",
+        "nullable": true,
+        "description": "URL derivada; disponibilidad remota no comprobada",
+        "source": "poster_path",
+        "representation": "https://image.tmdb.org/t/p/w500 + ruta"
+      },
+      {
+        "name": "original_language",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Código de idioma de origen; conserva códigos históricos",
+        "source": "original_language",
+        "representation": "código, sin imputación"
+      },
+      {
+        "name": "imdb_id",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Identificador IMDb, con prefijo tt y ceros iniciales",
+        "source": "imdb_id",
+        "representation": "texto"
+      },
+      {
+        "name": "adult",
+        "dtype": "boolean",
+        "nullable": true,
+        "description": "Indicador original del proveedor",
+        "source": "adult",
+        "representation": "True/False en CSV, boolean/null en API"
+      },
+      {
+        "name": "status",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Estado de producción/estreno observado en el snapshot",
+        "source": "status",
+        "representation": "texto"
+      },
+      {
+        "name": "genre_count",
+        "dtype": "Int64",
+        "nullable": false,
+        "description": "Cantidad de géneros después de normalizar",
+        "source": "genres",
+        "representation": "conteo"
+      },
+      {
+        "name": "has_overview",
+        "dtype": "boolean",
+        "nullable": false,
+        "description": "Indica si hay sinopsis utilizable",
+        "source": "overview",
+        "representation": "boolean"
+      },
+      {
+        "name": "has_poster",
+        "dtype": "boolean",
+        "nullable": false,
+        "description": "Indica ruta de carátula válida; no verifica HTTP",
+        "source": "poster_path",
+        "representation": "boolean"
+      },
+      {
+        "name": "has_votes",
+        "dtype": "boolean",
+        "nullable": false,
+        "description": "Indica vote_count mayor que cero",
+        "source": "vote_count",
+        "representation": "boolean"
+      },
+      {
+        "name": "quality_flags",
+        "dtype": "string",
+        "nullable": false,
+        "description": "Diagnóstico de limpieza; no predictor automático",
+        "source": "reglas ETL",
+        "representation": "array JSON de strings"
+      },
+      {
+        "name": "source_records",
+        "dtype": "string",
+        "nullable": false,
+        "description": "Registros CSV de la fila seleccionada; cabecera = 1",
+        "source": "procedencia",
+        "representation": "array JSON de enteros; no líneas físicas"
+      }
+    ],
+    "ratings_clean.csv": [
+      {
+        "name": "user_id",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Usuario anonimizado MovieLens",
+        "source": "userId",
+        "representation": "entero positivo"
+      },
+      {
+        "name": "movielens_movie_id",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Película en MovieLens",
+        "source": "movieId",
+        "representation": "entero positivo"
+      },
+      {
+        "name": "tmdb_id",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Clave foránea de movies_clean.id",
+        "source": "links_small.tmdbId",
+        "representation": "entero positivo"
+      },
+      {
+        "name": "rating",
+        "dtype": "float64",
+        "nullable": false,
+        "description": "Calificación individual; no es vote_average",
+        "source": "rating",
+        "representation": "0.5 a 5 en pasos de 0.5"
+      },
+      {
+        "name": "timestamp",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Instante de valoración, sin alterar",
+        "source": "timestamp",
+        "representation": "segundos Unix UTC"
+      },
+      {
+        "name": "source_record",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Registro CSV en ratings_small, cabecera = 1",
+        "source": "procedencia",
+        "representation": "entero"
+      }
+    ],
+    "links_clean.csv": [
+      {
+        "name": "movielens_movie_id",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Clave MovieLens única",
+        "source": "movieId",
+        "representation": "entero positivo"
+      },
+      {
+        "name": "imdb_id",
+        "dtype": "string",
+        "nullable": true,
+        "description": "Número IMDb original, con ceros; sin agregar tt",
+        "source": "imdbId",
+        "representation": "texto"
+      },
+      {
+        "name": "tmdb_id",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Clave foránea de movies_clean.id",
+        "source": "tmdbId",
+        "representation": "entero positivo"
+      },
+      {
+        "name": "source_record",
+        "dtype": "int64",
+        "nullable": false,
+        "description": "Registro CSV en links_small, cabecera = 1",
+        "source": "procedencia",
+        "representation": "entero"
+      }
+    ]
+  },
+  "csv": {
+    "encoding": "UTF-8",
+    "delimiter": ",",
+    "null": "empty scalar field",
+    "json_arrays": "valid JSON strings, never Python repr",
+    "line_ending": "LF"
+  },
+  "api": {
+    "null": null,
+    "arrays": "native arrays",
+    "nonfinite_numbers": "forbidden"
+  },
+  "primary_keys": {
+    "movies_clean.csv": [
+      "id"
+    ],
+    "ratings_clean.csv": [
+      "user_id",
+      "movielens_movie_id"
+    ],
+    "links_clean.csv": [
+      "movielens_movie_id"
+    ]
+  },
+  "foreign_keys": [
+    "ratings_clean.tmdb_id -> movies_clean.id",
+    "links_clean.tmdb_id -> movies_clean.id"
+  ],
+  "deduplication": "Movie row with most complete descriptive fields; tie: earliest CSV record. Keep whole row.",
+  "not_training_features_by_default": [
+    "id",
+    "imdb_id",
+    "source_records",
+    "quality_flags",
+    "has_votes"
+  ],
+  "modeling_pending": [
+    "train/validation/test partition",
+    "high-rating threshold",
+    "minimum votes",
+    "statistical imputation",
+    "scaling",
+    "Top-K relevance and candidates"
+  ]
+}

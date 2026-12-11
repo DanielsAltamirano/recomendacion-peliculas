@@ -1,0 +1,15 @@
+{
+  "model_version": "1.0.0",
+  "high_rating_threshold": 7.0,
+  "minimum_votes": 50,
+  "snapshot_date": "2017-11-10",
+  "training_fraction": 0.7,
+  "calibration_fraction": 0.15,
+  "test_fraction": 0.15,
+  "random_seed": 42,
+  "numeric_bins": 5,
+  "laplace_alpha": 1.0,
+  "decision_threshold": 0.5,
+  "calibration_method": "sigmoid",
+  "bootstrap_repetitions": 499
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-11T04:06:55.348879+00:00",
+  "recorded_local_date": "2026-12-10",
+  "display_timezone": "America/Mexico_City",
+  "sources": [
+    {
+      "requested_url": "https://git.gapi.me/fri/pr/raw/commit/0f562fbdea51329b7b2c6cb7c6d43a7215987ae8/podatki/ml-latest-small/README.txt",
+      "resolved_url": "https://git.gapi.me/fri/pr/raw/commit/0f562fbdea51329b7b2c6cb7c6d43a7215987ae8/podatki/ml-latest-small/README.txt",
+      "status_code": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "retrieved_at_utc": "2026-12-11T04:06:49.727317+00:00",
+      "sha256": "59be481ddf3fab0f9f7cf2f73e0db4d0920a413a313c911b62bd01ee8816ea2f",
+      "size_bytes": 8364,
+      "role": "Copia historica de documentacion original de MovieLens conservada por tercero. No descargada del servidor actual de GroupLens.",
+      "local_file": "docs/sources/MovieLens_README_2016_copia_historica.txt",
+      "declared_dataset_generation_date": "2016-10-17",
+      "cohort_byte_identity_verified": false,
+      "note": "No se verifico igualdad byte a byte de los CSV de esta copia y Kaggle. Para conteos, tamaños, hashes y fechas observadas prevalecen los CSV locales validados."
+    },
+    {
+      "requested_url": "https://www.kaggle.com/api/v1/datasets/view/rounakbanik/the-movies-dataset",
+      "resolved_url": "https://www.kaggle.com/api/v1/datasets/view/rounakbanik/the-movies-dataset",
+      "status_code": 200,
+      "content_type": "application/json",
+      "retrieved_at_utc": "2026-12-11T04:06:55.347244+00:00",
+      "sha256": "1bc4a367ca349da57b3db00822562b272715f5da3a615be0082c588755ae8462",
+      "size_bytes": 13003,
+      "role": "Respuesta del API publico de Kaggle; no es la huella de los CSV.",
+      "metadata": {
+        "id": 3405,
+        "ref": "rounakbanik/the-movies-dataset",
+        "title": "The Movies Dataset",
+        "ownerName": "Rounak Banik",
+        "creatorName": "Rounak Banik",
+        "currentVersionNumber": 7,
+        "lastUpdated": "2017-11-10T02:40:38.583Z",
+        "licenseName": "CC0: Public Domain",
+        "totalBytes": 943755800,
+        "description": "### Context\n\nThese files contain metadata for all 45,000 movies listed in the Full MovieLens Dataset. The dataset consists of movies released on or before July 2017. Data points include cast, crew, plot keywords, budget, revenue, posters, release dates, languages, production companies, countries, TMDB vote counts and vote averages.\n\nThis dataset also has files containing 26 million ratings from 270,000 users for all 45,000 movies. Ratings are on a scale of 1-5 and have been obtained from the official GroupLens website.\n\n\n### Content\n\nThis dataset consists of the following files:\n\n**movies_metadata.csv:** The main Movies Metadata file. Contains information on 45,000 movies featured in the Full MovieLens dataset. Features include posters, backdrops, budget, revenue, release dates, languages, production countries and companies.\n\n**keywords.csv:** Contains the movie plot keywords for our MovieLens movies. Available in the form of a stringified JSON Object.\n\n**credits.csv:** Consists of Cast and Crew Information for all our movies. Available in the form of a stringified JSON Object.\n\n**links.csv:** The file that contains the TMDB and IMDB IDs of all the movies featured in the Full MovieLens dataset.\n\n**links_small.csv:** Contains the TMDB and IMDB IDs of a small subset of 9,000 movies of the Full Dataset.\n\n**ratings_small.csv:** The subset of 100,000 ratings from 700 users on 9,000 movies.\n\nThe Full MovieLens Dataset consisting of 26 million ratings and 750,000 tag applications from 270,000 users on all the 45,000 movies in this dataset can be accessed [here](https://grouplens.org/datasets/movielens/latest/) \n\n### Acknowledgements\n\nThis dataset is an ensemble of data collected from TMDB and GroupLens.\nThe Movie Details, Credits and Keywords have been collected from the TMDB Open API. This product uses the TMDb API but is not endorsed or certified by TMDb. Their API also provides access to data on many additional movies, actors and actresses, crew members, and TV shows. You can try it for yourself [here](https://www.themoviedb.org/documentation/api).\n\nThe Movie Links and Ratings have been obtained from the Official GroupLens website. The files are a part of the dataset available [here](https://grouplens.org/datasets/movielens/latest/)\n\n![](https://www.themoviedb.org/assets/static_cache/9b3f9c24d9fd5f297ae433eb33d93514/images/v4/logos/408x161-powered-by-rectangle-green.png)\n\n\n### Inspiration\n\nThis dataset was assembled as part of my second Capstone Project for Springboard's [Data Science Career Track](https://www.springboard.com/workshops/data-science-career-track). I wanted to perform an extensive EDA on Movie Data to narrate the history and the story of Cinema and use this metadata in combination with MovieLens ratings to build various types of Recommender Systems.\n\nBoth my notebooks are available as kernels with this dataset: [The Story of Film](https://www.kaggle.com/rounakbanik/the-story-of-film) and  [Movie Recommender Systems](https://www.kaggle.com/rounakbanik/movie-recommender-systems)\n\nSome of the things you can do with this dataset:\nPredicting movie revenue and/or movie success based on a certain metric. What movies tend to get higher vote counts and vote averages on TMDB? Building Content Based and Collaborative Filtering Based Recommendation Engines.\n"
+      },
+      "metadata_endpoint_version_pinned": false,
+      "selected_csv_version": 7,
+      "note": "La descarga de cada CSV queda fijada a datasetVersionNumber=7 en data/sources.lock.json. El endpoint de ficha describe la version vigente en la fecha de consulta."
+    }
+  ],
+  "official_reference_urls": [
+    "https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset",
+    "https://grouplens.org/blog/new-movielens-datasets-released/",
+    "https://grouplens.org/datasets/movielens/latest/",
+    "https://doi.org/10.1145/2827872",
+    "https://developer.themoviedb.org/docs/image-basics"
+  ]
+}

@@ -1,0 +1,224 @@
+[
+  {
+    "id": 82663,
+    "title": "Midnight Man",
+    "source_records": [
+      19731,
+      19732
+    ],
+    "reason": "joined_split_overview",
+    "explanation": "Unión de la continuación de la sinopsis; se conservan todos los campos y se reinserta un salto de línea.",
+    "before_field_counts": [
+      10,
+      15
+    ],
+    "before_fields": [
+      [
+        "False",
+        "",
+        "0",
+        "[{'id': 28, 'name': 'Action'}, {'id': 53, 'name': 'Thriller'}, {'id': 18, 'name': 'Drama'}]",
+        "",
+        "82663",
+        "tt0113002",
+        "en",
+        "Midnight Man",
+        "British soldiers force a recently captured IRA terrorist to cooperate with them and then assign him to go undercover with a gang of terrorists and prevent them from killing the U.S. President. But the spy isn't in long before he realizes that the first plot is but a ruse for a more sinister scheme that could result in trouble between China and Great Britain."
+      ],
+      [
+        " - Written by Ørnås",
+        "0.065736",
+        "/ff9qCepilowshEtG2GYWwzt2bs4.jpg",
+        "[{'name': 'Carousel Productions', 'id': 11176}, {'name': 'Vision View Entertainment', 'id': 11602}, {'name': 'Telescene Film Group Productions', 'id': 29812}]",
+        "[{'iso_3166_1': 'CA', 'name': 'Canada'}, {'iso_3166_1': 'LU', 'name': 'Luxembourg'}, {'iso_3166_1': 'GB', 'name': 'United Kingdom'}, {'iso_3166_1': 'US', 'name': 'United States of America'}]",
+        "1997-08-20",
+        "0",
+        "104.0",
+        "[{'iso_639_1': 'en', 'name': 'English'}]",
+        "Released",
+        "",
+        "Midnight Man",
+        "False",
+        "6.0",
+        "1"
+      ]
+    ],
+    "before_pair_sha256": "f9850d984562769dac0353953d55fb227a349f351a4e14526948c95fd8908eea",
+    "after_field_count": 24,
+    "after_fields_sha256": "cc47396da445808c6799cad5da7de367ed584a2ca224af2ebc70c4d41e58003b",
+    "after_fields": [
+      "False",
+      "",
+      "0",
+      "[{'id': 28, 'name': 'Action'}, {'id': 53, 'name': 'Thriller'}, {'id': 18, 'name': 'Drama'}]",
+      "",
+      "82663",
+      "tt0113002",
+      "en",
+      "Midnight Man",
+      "British soldiers force a recently captured IRA terrorist to cooperate with them and then assign him to go undercover with a gang of terrorists and prevent them from killing the U.S. President. But the spy isn't in long before he realizes that the first plot is but a ruse for a more sinister scheme that could result in trouble between China and Great Britain.\n - Written by Ørnås",
+      "0.065736",
+      "/ff9qCepilowshEtG2GYWwzt2bs4.jpg",
+      "[{'name': 'Carousel Productions', 'id': 11176}, {'name': 'Vision View Entertainment', 'id': 11602}, {'name': 'Telescene Film Group Productions', 'id': 29812}]",
+      "[{'iso_3166_1': 'CA', 'name': 'Canada'}, {'iso_3166_1': 'LU', 'name': 'Luxembourg'}, {'iso_3166_1': 'GB', 'name': 'United Kingdom'}, {'iso_3166_1': 'US', 'name': 'United States of America'}]",
+      "1997-08-20",
+      "0",
+      "104.0",
+      "[{'iso_639_1': 'en', 'name': 'English'}]",
+      "Released",
+      "",
+      "Midnight Man",
+      "False",
+      "6.0",
+      "1"
+    ]
+  },
+  {
+    "id": 122662,
+    "title": "Mardock Scramble: The Third Exhaust",
+    "source_records": [
+      29504,
+      29505
+    ],
+    "reason": "joined_split_overview",
+    "explanation": "Unión de la continuación de la sinopsis; se conservan todos los campos y se reinserta un salto de línea.",
+    "before_field_counts": [
+      10,
+      15
+    ],
+    "before_fields": [
+      [
+        "False",
+        "{'id': 122661, 'name': 'Mardock Scramble Collection', 'poster_path': '/b5iNxidFGFT1DLLdEY3OsLlUxG2.jpg', 'backdrop_path': '/5d38jcR72TQrjAZJ4X3nxyVMIck.jpg'}",
+        "0",
+        "[{'id': 16, 'name': 'Animation'}, {'id': 878, 'name': 'Science Fiction'}]",
+        "http://m-scramble.jp/exhaust/",
+        "122662",
+        "tt2423504",
+        "ja",
+        "マルドゥック・スクランブル 排気",
+        "Third film of the Mardock Scramble series."
+      ],
+      [
+        " Rune Balot goes to a casino connected to the October corporation to try to wrap up her case once and for all.",
+        "1.931659",
+        "/zV8bHuSL6WXoD6FWogP9j4x80bL.jpg",
+        "[{'name': 'Aniplex', 'id': 2883}, {'name': 'GoHands', 'id': 7759}, {'name': 'BROSTA TV', 'id': 7760}, {'name': 'Mardock Scramble Production Committee', 'id': 7761}, {'name': 'Sentai Filmworks', 'id': 33751}]",
+        "[{'iso_3166_1': 'US', 'name': 'United States of America'}, {'iso_3166_1': 'JP', 'name': 'Japan'}]",
+        "2012-09-29",
+        "0",
+        "68.0",
+        "[{'iso_639_1': 'ja', 'name': '日本語'}]",
+        "Released",
+        "",
+        "Mardock Scramble: The Third Exhaust",
+        "False",
+        "7.0",
+        "12"
+      ]
+    ],
+    "before_pair_sha256": "5168d1db452f506297aec0fafb700d937ec5b280b63bd5ae479021e8c922161b",
+    "after_field_count": 24,
+    "after_fields_sha256": "32e5bb9db4d06b78f9bf76b8448b805da2b03ffa6d25e0a68109bc100d1f9e00",
+    "after_fields": [
+      "False",
+      "{'id': 122661, 'name': 'Mardock Scramble Collection', 'poster_path': '/b5iNxidFGFT1DLLdEY3OsLlUxG2.jpg', 'backdrop_path': '/5d38jcR72TQrjAZJ4X3nxyVMIck.jpg'}",
+      "0",
+      "[{'id': 16, 'name': 'Animation'}, {'id': 878, 'name': 'Science Fiction'}]",
+      "http://m-scramble.jp/exhaust/",
+      "122662",
+      "tt2423504",
+      "ja",
+      "マルドゥック・スクランブル 排気",
+      "Third film of the Mardock Scramble series.\n Rune Balot goes to a casino connected to the October corporation to try to wrap up her case once and for all.",
+      "1.931659",
+      "/zV8bHuSL6WXoD6FWogP9j4x80bL.jpg",
+      "[{'name': 'Aniplex', 'id': 2883}, {'name': 'GoHands', 'id': 7759}, {'name': 'BROSTA TV', 'id': 7760}, {'name': 'Mardock Scramble Production Committee', 'id': 7761}, {'name': 'Sentai Filmworks', 'id': 33751}]",
+      "[{'iso_3166_1': 'US', 'name': 'United States of America'}, {'iso_3166_1': 'JP', 'name': 'Japan'}]",
+      "2012-09-29",
+      "0",
+      "68.0",
+      "[{'iso_639_1': 'ja', 'name': '日本語'}]",
+      "Released",
+      "",
+      "Mardock Scramble: The Third Exhaust",
+      "False",
+      "7.0",
+      "12"
+    ]
+  },
+  {
+    "id": 249260,
+    "title": "Avalanche Sharks",
+    "source_records": [
+      35588,
+      35589
+    ],
+    "reason": "joined_split_overview",
+    "explanation": "Unión de la continuación de la sinopsis; se conservan todos los campos y se reinserta un salto de línea.",
+    "before_field_counts": [
+      10,
+      15
+    ],
+    "before_fields": [
+      [
+        "False",
+        "",
+        "0",
+        "[{'id': 10770, 'name': 'TV Movie'}, {'id': 28, 'name': 'Action'}, {'id': 27, 'name': 'Horror'}, {'id': 878, 'name': 'Science Fiction'}]",
+        "",
+        "249260",
+        "tt2622826",
+        "en",
+        "Avalanche Sharks",
+        "A group of skiers are terrorized during spring break by some sharks that swim through the snow."
+      ],
+      [
+        " Avalanche Sharks tells the story of a bikini contest that turns into a horrifying affair when it is hit by a shark avalanche.",
+        "2.185485",
+        "/zaSf5OG7V8X8gqFvly88zDdRm46.jpg",
+        "[{'name': 'Odyssey Media', 'id': 17161}, {'name': 'Pulser Productions', 'id': 18012}, {'name': 'Rogue State', 'id': 18013}, {'name': 'The Cartel', 'id': 23822}]",
+        "[{'iso_3166_1': 'CA', 'name': 'Canada'}]",
+        "2014-01-01",
+        "0",
+        "82.0",
+        "[{'iso_639_1': 'en', 'name': 'English'}]",
+        "Released",
+        "Beware Of Frost Bites",
+        "Avalanche Sharks",
+        "False",
+        "4.3",
+        "22"
+      ]
+    ],
+    "before_pair_sha256": "72c48c90dea481d8b61762f925a6db2a40dd20c2aa404dedcb8b0f29bbdad1e1",
+    "after_field_count": 24,
+    "after_fields_sha256": "e7c0edabb9f9378d8775e0b3e167335a74d50d5645ac8c2af00799477c29fc82",
+    "after_fields": [
+      "False",
+      "",
+      "0",
+      "[{'id': 10770, 'name': 'TV Movie'}, {'id': 28, 'name': 'Action'}, {'id': 27, 'name': 'Horror'}, {'id': 878, 'name': 'Science Fiction'}]",
+      "",
+      "249260",
+      "tt2622826",
+      "en",
+      "Avalanche Sharks",
+      "A group of skiers are terrorized during spring break by some sharks that swim through the snow.\n Avalanche Sharks tells the story of a bikini contest that turns into a horrifying affair when it is hit by a shark avalanche.",
+      "2.185485",
+      "/zaSf5OG7V8X8gqFvly88zDdRm46.jpg",
+      "[{'name': 'Odyssey Media', 'id': 17161}, {'name': 'Pulser Productions', 'id': 18012}, {'name': 'Rogue State', 'id': 18013}, {'name': 'The Cartel', 'id': 23822}]",
+      "[{'iso_3166_1': 'CA', 'name': 'Canada'}]",
+      "2014-01-01",
+      "0",
+      "82.0",
+      "[{'iso_639_1': 'en', 'name': 'English'}]",
+      "Released",
+      "Beware Of Frost Bites",
+      "Avalanche Sharks",
+      "False",
+      "4.3",
+      "22"
+    ]
+  }
+]
