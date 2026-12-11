@@ -1,0 +1,7 @@
+-r requirements.txt
+# Opcional: para abrir y ejecutar notebooks. El EDA de terminal no lo necesita.
+# Instalar después de requirements.txt, en el mismo entorno Python 3.12.
+notebook==7.5.0
+ipykernel==6.31.0
+nbformat==5.10.4
+nbclient==0.10.4

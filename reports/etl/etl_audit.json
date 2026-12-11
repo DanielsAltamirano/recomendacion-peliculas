@@ -1,0 +1,179 @@
+{
+  "status": "completed",
+  "contract_version": "2.0.0",
+  "generated_at_utc": "2026-12-11T07:54:36.633406+00:00",
+  "environment": {
+    "python": "3.12.16",
+    "pandas": "2.2.3"
+  },
+  "source": {
+    "dataset": "rounakbanik/the-movies-dataset",
+    "version": 7,
+    "version_date": "2017-11-10"
+  },
+  "raw_integrity": {
+    "movies_metadata.csv": {
+      "sha256": "37ec322786b136a24604564e55160be75f8937546f11cb1a990076971fa895fd",
+      "bytes": 34445126,
+      "csv_records": 45466
+    },
+    "ratings_small.csv": {
+      "sha256": "821795331fd974bbe7a8416f2a7eec2b548a485dedb47a073580b0a9a8a0a8d2",
+      "bytes": 2438266,
+      "csv_records": 100004
+    },
+    "links_small.csv": {
+      "sha256": "772cb400f68f03cc61b112a544601d25571b168788dab7dc96f462d93059c49f",
+      "bytes": 183372,
+      "csv_records": 9125
+    }
+  },
+  "raw_unchanged": true,
+  "parsing": {
+    "csv_records": 45466,
+    "complete_records": 45460,
+    "irregular_records": 6,
+    "repaired_movies": 3,
+    "repaired_csv_records": 6,
+    "rejected_csv_records": 0,
+    "logical_rows_after_repair": 45463
+  },
+  "movies": {
+    "logical_input_rows": 45463,
+    "clean_rows": 45433,
+    "clean_columns": 26,
+    "duplicate_rows_removed": 30,
+    "duplicate_id_groups": 29,
+    "duplicate_classifications": {
+      "different_snapshot_values": 13,
+      "exact_raw_duplicate": 17
+    },
+    "rejected_logical_rows": 0,
+    "nulls_after_cleaning": {
+      "id": 0,
+      "title": 0,
+      "original_title": 0,
+      "overview": 959,
+      "genres": 0,
+      "genre_ids": 0,
+      "release_date": 84,
+      "release_year": 84,
+      "runtime": 1815,
+      "vote_average": 2896,
+      "vote_count": 0,
+      "popularity": 0,
+      "budget": 36553,
+      "revenue": 38035,
+      "poster_path": 383,
+      "poster_url": 383,
+      "original_language": 11,
+      "imdb_id": 17,
+      "adult": 0,
+      "status": 81,
+      "genre_count": 0,
+      "has_overview": 0,
+      "has_poster": 0,
+      "has_votes": 0,
+      "quality_flags": 0,
+      "source_records": 0
+    },
+    "quality_flags_after_deduplication": {
+      "budget_zero_as_unknown": 36553,
+      "duplicate_id_resolved": 29,
+      "empty_genres": 2442,
+      "missing_original_language": 11,
+      "missing_overview": 959,
+      "missing_poster_path": 383,
+      "missing_release_date": 84,
+      "missing_runtime": 257,
+      "rating_without_votes_as_unknown": 2896,
+      "release_after_dataset_version_date": 13,
+      "revenue_zero_as_unknown": 38035,
+      "runtime_zero_as_unknown": 1558,
+      "split_record_repaired": 3,
+      "zero_rating_with_votes_preserved": 99
+    },
+    "text_changes_before_deduplication": {
+      "text_normalized_original_title": 69,
+      "text_normalized_overview": 1431,
+      "text_normalized_title": 22
+    },
+    "genres": [
+      "Action",
+      "Adventure",
+      "Animation",
+      "Comedy",
+      "Crime",
+      "Documentary",
+      "Drama",
+      "Family",
+      "Fantasy",
+      "Foreign",
+      "History",
+      "Horror",
+      "Music",
+      "Mystery",
+      "Romance",
+      "Science Fiction",
+      "TV Movie",
+      "Thriller",
+      "War",
+      "Western"
+    ],
+    "deduplication_completeness_fields": [
+      "original_title",
+      "overview",
+      "release_date",
+      "runtime",
+      "poster_path",
+      "original_language",
+      "imdb_id",
+      "status",
+      "budget",
+      "revenue",
+      "genres_nonempty"
+    ],
+    "deduplication_tie_break": "lowest source record; no selection by rating, vote count or popularity magnitude",
+    "rating_threshold_applied": false,
+    "statistical_imputation_applied": false,
+    "catalog_filters_applied": []
+  },
+  "interactions": {
+    "ratings_input_rows": 100004,
+    "ratings_clean_rows": 99810,
+    "ratings_rejected_rows": 194,
+    "ratings_rejected_by_reason": {
+      "missing_tmdbId": 71,
+      "tmdbId_not_in_catalog": 123
+    },
+    "links_input_rows": 9125,
+    "links_clean_rows": 9082,
+    "links_rejected_rows": 43,
+    "links_rejected_by_reason": {
+      "missing_tmdbId": 13,
+      "tmdbId_not_in_catalog": 30
+    },
+    "users_clean": 671,
+    "movielens_movies_with_ratings": 9025,
+    "tmdb_movies_with_ratings": 9025,
+    "rating_min": 0.5,
+    "rating_max": 5.0,
+    "timestamp_min_utc": "1995-01-09T11:46:49+00:00",
+    "timestamp_max_utc": "2016-10-16T17:57:24+00:00",
+    "duplicate_user_tmdb_pairs_extra_rows": 0,
+    "join_validation": "many_to_one",
+    "join_left_rows": 100004,
+    "join_result_rows_before_unmatched_rejection": 100004,
+    "retained_percent": 99.806,
+    "rating_deduplication_rule": "valid values first; latest timestamp, then lowest source_record per (user_id, movielens_movie_id)",
+    "link_deduplication_rule": "conflicting mappings are quarantined; equivalent mappings retain lowest source_record",
+    "notes": "No aggregate ratings, target labels, relevance thresholds or train/test partition are generated. Unobserved ratings are not replaced by zero."
+  },
+  "validation": {
+    "catalog_contract": "passed",
+    "raw_sha256": "passed",
+    "referential_integrity": "passed",
+    "input_output_reconciliation": "passed",
+    "api_json_sample_no_nan": "passed"
+  }
+}

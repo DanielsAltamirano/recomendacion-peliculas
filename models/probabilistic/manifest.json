@@ -1,0 +1,108 @@
+{
+  "model_version": "1.0.0",
+  "model_id": "tmdb-rating-aa75b9282fda",
+  "generated_at_utc": "2026-12-11T11:16:27.242088+00:00",
+  "inputs": {
+    "data/processed/movies_clean.csv": {
+      "sha256": "db55627bea9fac0d810b372094ba2a2aa89923bf997d99042c5c6987c0a02efe",
+      "bytes": 29283868
+    },
+    "data/processed/schema.json": {
+      "sha256": "27c2e639b490a4388bc6b985701fed04069fa0240d0361634ac226a590a3d071",
+      "bytes": 10226
+    }
+  },
+  "configuration": {
+    "config/probabilistic_model.json": "2db3dd9fda6d0d28c5b1c40ac3322e192758c98246ed13a95e00ac9e2abe6465"
+  },
+  "implementation": {
+    "backend/probabilistic_model.py": "3ae45547c72800233878d0773b0e9b307a0b38258bf182f1645f34ef695379eb",
+    "backend/probabilistic_statistics.py": "3c071ac0fafb4fa430bb5562bbfc3dd932f4db2771e7b472ad80403fa3daa514",
+    "backend/probabilistic_reporting.py": "96679950be086e6dcdd65c94e8c3281e98b1c2295a9944f4c8ecfbae1784fbd7"
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0"
+  },
+  "outputs": {
+    "models/probabilistic/model.json": {
+      "sha256": "56ee2fc174cb0c884cd43f49c8858da0b3269ecc2af1335e31f4ccfa496f641a",
+      "bytes": 8338
+    },
+    "models/probabilistic/split_assignments.csv": {
+      "sha256": "9864a23175245a021b82db56ef2198ffed69c20b1561d47447ee37c50098fa9b",
+      "bytes": 133701
+    },
+    "reports/probabilistic/figures/01_distributions.png": {
+      "sha256": "1929981aa9445a541dd805cfe54bee19a0c0929b45d49bdfc639dc704101a164",
+      "bytes": 166447
+    },
+    "reports/probabilistic/figures/02_release_counts.png": {
+      "sha256": "6ac29092c08a45a014e6bf9d90effbeae95b90b8e4405dcea4bc40af18fca168",
+      "bytes": 218656
+    },
+    "reports/probabilistic/figures/03_genre_conditionals.png": {
+      "sha256": "53ef08a89dbd126d8a29672a2ca087b948a0ed8e3b4c8bc863768b9ce718f7a6",
+      "bytes": 149323
+    },
+    "reports/probabilistic/figures/04_roc_pr.png": {
+      "sha256": "98f900b24a60321de951106e9985cf8326246bb2481353ef72353f35143525c5",
+      "bytes": 168405
+    },
+    "reports/probabilistic/figures/05_calibration.png": {
+      "sha256": "609f0b83f988294284b587e3311801c33b198ff3f841df33caaec9b435725dce",
+      "bytes": 183409
+    },
+    "reports/probabilistic/figures/06_confusion.png": {
+      "sha256": "748cf7d7db489c1be733e2d67d815925852e6e3356f7a5e492f81f09b7e6aefe",
+      "bytes": 104356
+    },
+    "reports/probabilistic/metrics.json": {
+      "sha256": "b06bbc1ba5cdf098f89b0082e06639942f6087e57025715942bf919702bc7a76",
+      "bytes": 189553
+    },
+    "reports/probabilistic/model_report.md": {
+      "sha256": "51095bc89515a9c2a3dad43840d97dae1f175615fd4da6782fb438af8e1b2ffc",
+      "bytes": 20541
+    },
+    "reports/probabilistic/statistics.json": {
+      "sha256": "baef3c97c890f1c5f4adeabca80d85b9db309c2be6950990ce3b23cdafd7bab0",
+      "bytes": 75606
+    },
+    "reports/probabilistic/tables/genre_conditionals.csv": {
+      "sha256": "7421a0bb5857b94684e1ce24e6aec1e3dcf452571492e68f972c913ed737d787",
+      "bytes": 2432
+    },
+    "reports/probabilistic/tables/genre_tests.csv": {
+      "sha256": "ab195882aab28a94600b9e5b4c44f8922ad2ee642ae036d8ba7bf5548a847049",
+      "bytes": 3245
+    },
+    "reports/probabilistic/tables/model_metrics.csv": {
+      "sha256": "521d97a5f64f48b64cc13a4ce52b51cce0e8de315fb21fc20183902984190b4f",
+      "bytes": 677
+    },
+    "reports/probabilistic/tables/monthly_counts.csv": {
+      "sha256": "d00e76594ec89835ec1b83acaa56e79eea406a8993ff14efb11a61a8de36d48a",
+      "bytes": 6749
+    },
+    "reports/probabilistic/tables/numeric_bins.csv": {
+      "sha256": "d7a150900fc2911809d338787d16e48f495ab54fc1ae0744e12b4bffa4a374b8",
+      "bytes": 968
+    },
+    "reports/probabilistic/tables/partitions.csv": {
+      "sha256": "bafc3a97e5d2b1f05705827d3140d7deb9d7182ce3b7b7c9cd1545ecec736baf",
+      "bytes": 158
+    },
+    "reports/probabilistic/tables/reliability.csv": {
+      "sha256": "24f0888b6c43adbffa9623ee3abd1c8fda0fff2ab9108d0ee42b9d16e2f7baea",
+      "bytes": 2505
+    },
+    "reports/probabilistic/test_predictions.csv": {
+      "sha256": "5b859ebfb8de48d97c9721321ae3b540bbb1ba1cebde3d164c4bc3933639a4db",
+      "bytes": 87745
+    }
+  }
+}

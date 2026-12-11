@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "dataset": "rounakbanik/the-movies-dataset",
+  "dataset_version": 7,
+  "source_page": "https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset",
+  "generated_at_utc": "2026-12-11T04:09:10Z",
+  "scope": "Raw acquisition and integrity checks only; no data cleaning or model training.",
+  "files": [
+    {
+      "name": "movies_metadata.csv",
+      "path": "data/raw/movies_metadata.csv",
+      "source_url": "https://www.kaggle.com/api/v1/datasets/download/rounakbanik/the-movies-dataset/movies_metadata.csv?datasetVersionNumber=7",
+      "sha256": "37ec322786b136a24604564e55160be75f8937546f11cb1a990076971fa895fd",
+      "size_bytes": 34445126,
+      "rows": 45466,
+      "columns": 24,
+      "column_names": [
+        "adult",
+        "belongs_to_collection",
+        "budget",
+        "genres",
+        "homepage",
+        "id",
+        "imdb_id",
+        "original_language",
+        "original_title",
+        "overview",
+        "popularity",
+        "poster_path",
+        "production_companies",
+        "production_countries",
+        "release_date",
+        "revenue",
+        "runtime",
+        "spoken_languages",
+        "status",
+        "tagline",
+        "title",
+        "video",
+        "vote_average",
+        "vote_count"
+      ],
+      "row_width_mismatches": 6,
+      "row_width_mismatch_examples_csv_record": [
+        19731,
+        19732,
+        29504,
+        29505,
+        35588,
+        35589
+      ],
+      "acquired_at_utc": "2026-12-11T04:06:33Z",
+      "download_bytes": 12796073,
+      "response_content_type": "application/zip",
+      "verified_at_utc": "2026-12-11T04:09:10Z",
+      "acquisition_status": "cached_verified"
+    },
+    {
+      "name": "ratings_small.csv",
+      "path": "data/raw/ratings_small.csv",
+      "source_url": "https://www.kaggle.com/api/v1/datasets/download/rounakbanik/the-movies-dataset/ratings_small.csv?datasetVersionNumber=7",
+      "sha256": "821795331fd974bbe7a8416f2a7eec2b548a485dedb47a073580b0a9a8a0a8d2",
+      "size_bytes": 2438266,
+      "rows": 100004,
+      "columns": 4,
+      "column_names": [
+        "userId",
+        "movieId",
+        "rating",
+        "timestamp"
+      ],
+      "row_width_mismatches": 0,
+      "row_width_mismatch_examples_csv_record": [],
+      "acquired_at_utc": "2026-12-11T04:06:39Z",
+      "download_bytes": 675002,
+      "response_content_type": "application/zip",
+      "verified_at_utc": "2026-12-11T04:09:10Z",
+      "acquisition_status": "cached_verified"
+    },
+    {
+      "name": "links_small.csv",
+      "path": "data/raw/links_small.csv",
+      "source_url": "https://www.kaggle.com/api/v1/datasets/download/rounakbanik/the-movies-dataset/links_small.csv?datasetVersionNumber=7",
+      "sha256": "772cb400f68f03cc61b112a544601d25571b168788dab7dc96f462d93059c49f",
+      "size_bytes": 183372,
+      "rows": 9125,
+      "columns": 3,
+      "column_names": [
+        "movieId",
+        "imdbId",
+        "tmdbId"
+      ],
+      "row_width_mismatches": 0,
+      "row_width_mismatch_examples_csv_record": [],
+      "acquired_at_utc": "2026-12-11T04:06:46Z",
+      "download_bytes": 183372,
+      "response_content_type": "application/octet-stream",
+      "verified_at_utc": "2026-12-11T04:09:10Z",
+      "acquisition_status": "cached_verified"
+    }
+  ]
+}

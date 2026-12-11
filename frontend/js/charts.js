@@ -122,6 +122,9 @@ export function renderRatingDistributionChart(dist) {
 export function renderGenreRatingsChart(genreRatings) {
   const c = getThemeColors();
   const opts = baseOptions(c, { legend: { display: false } });
+  const vals = genreRatings.map((g) => Number(g.avg));
+  const minVal = vals.length ? Math.max(0, Math.floor((Math.min(...vals) - 0.6) * 2) / 2) : 2.8;
+  const maxVal = vals.length ? Math.ceil((Math.max(...vals) + 0.4) * 2) / 2 : 4.2;
   mountChart("genreRatings", "chartGenreRatings", {
     type: "bar",
     data: {
@@ -129,7 +132,7 @@ export function renderGenreRatingsChart(genreRatings) {
       datasets: [
         {
           label: "Rating Promedio",
-          data: genreRatings.map((g) => g.avg),
+          data: vals,
           backgroundColor: `${c.indigo}cc`,
           borderRadius: 7,
         },
@@ -140,8 +143,8 @@ export function renderGenreRatingsChart(genreRatings) {
       indexAxis: "y",
       scales: {
         x: {
-          min: 2.8,
-          max: 4.2,
+          min: minVal,
+          max: maxVal,
           ticks: { color: c.text, font: { family: FONT_FAMILY, size: 11 } },
           grid: { color: c.grid },
           border: { display: false },

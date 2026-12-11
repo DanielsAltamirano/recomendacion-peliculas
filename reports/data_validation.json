@@ -1,0 +1,484 @@
+{
+  "report_version": "1.0",
+  "dataset": "rounakbanik/the-movies-dataset",
+  "dataset_version": 7,
+  "generated_at_utc": "2026-12-11T11:57:47.714449+00:00",
+  "status": "acquired_validated_for_etl_with_findings",
+  "hashes_match_lock": true,
+  "files": {
+    "movies_metadata.csv": {
+      "rows": 45466,
+      "well_formed_rows_profiled": 45460,
+      "malformed_row_count": 6,
+      "malformed_csv_records": [
+        {
+          "csv_record_including_header": 19731,
+          "field_count": 10,
+          "raw_fields": [
+            "False",
+            "",
+            "0",
+            "[{'id': 28, 'name': 'Action'}, {'id': 53, 'name': 'Thriller'}, {'id': 18, 'name': 'Drama'}]",
+            "",
+            "82663",
+            "tt0113002",
+            "en",
+            "Midnight Man",
+            "British soldiers force a recently captured IRA terrorist to cooperate with them and then assign him to go undercover with a gang of terrorists and prevent them from killing the U.S. President. But the spy isn't in long before he realizes that the first plot is but a ruse for a more sinister scheme that could result in trouble between China and Great Britain."
+          ]
+        },
+        {
+          "csv_record_including_header": 19732,
+          "field_count": 15,
+          "raw_fields": [
+            " - Written by Ørnås",
+            "0.065736",
+            "/ff9qCepilowshEtG2GYWwzt2bs4.jpg",
+            "[{'name': 'Carousel Productions', 'id': 11176}, {'name': 'Vision View Entertainment', 'id': 11602}, {'name': 'Telescene Film Group Productions', 'id': 29812}]",
+            "[{'iso_3166_1': 'CA', 'name': 'Canada'}, {'iso_3166_1': 'LU', 'name': 'Luxembourg'}, {'iso_3166_1': 'GB', 'name': 'United Kingdom'}, {'iso_3166_1': 'US', 'name': 'United States of America'}]",
+            "1997-08-20",
+            "0",
+            "104.0",
+            "[{'iso_639_1': 'en', 'name': 'English'}]",
+            "Released",
+            "",
+            "Midnight Man",
+            "False",
+            "6.0",
+            "1"
+          ]
+        },
+        {
+          "csv_record_including_header": 29504,
+          "field_count": 10,
+          "raw_fields": [
+            "False",
+            "{'id': 122661, 'name': 'Mardock Scramble Collection', 'poster_path': '/b5iNxidFGFT1DLLdEY3OsLlUxG2.jpg', 'backdrop_path': '/5d38jcR72TQrjAZJ4X3nxyVMIck.jpg'}",
+            "0",
+            "[{'id': 16, 'name': 'Animation'}, {'id': 878, 'name': 'Science Fiction'}]",
+            "http://m-scramble.jp/exhaust/",
+            "122662",
+            "tt2423504",
+            "ja",
+            "マルドゥック・スクランブル 排気",
+            "Third film of the Mardock Scramble series."
+          ]
+        },
+        {
+          "csv_record_including_header": 29505,
+          "field_count": 15,
+          "raw_fields": [
+            " Rune Balot goes to a casino connected to the October corporation to try to wrap up her case once and for all.",
+            "1.931659",
+            "/zV8bHuSL6WXoD6FWogP9j4x80bL.jpg",
+            "[{'name': 'Aniplex', 'id': 2883}, {'name': 'GoHands', 'id': 7759}, {'name': 'BROSTA TV', 'id': 7760}, {'name': 'Mardock Scramble Production Committee', 'id': 7761}, {'name': 'Sentai Filmworks', 'id': 33751}]",
+            "[{'iso_3166_1': 'US', 'name': 'United States of America'}, {'iso_3166_1': 'JP', 'name': 'Japan'}]",
+            "2012-09-29",
+            "0",
+            "68.0",
+            "[{'iso_639_1': 'ja', 'name': '日本語'}]",
+            "Released",
+            "",
+            "Mardock Scramble: The Third Exhaust",
+            "False",
+            "7.0",
+            "12"
+          ]
+        },
+        {
+          "csv_record_including_header": 35588,
+          "field_count": 10,
+          "raw_fields": [
+            "False",
+            "",
+            "0",
+            "[{'id': 10770, 'name': 'TV Movie'}, {'id': 28, 'name': 'Action'}, {'id': 27, 'name': 'Horror'}, {'id': 878, 'name': 'Science Fiction'}]",
+            "",
+            "249260",
+            "tt2622826",
+            "en",
+            "Avalanche Sharks",
+            "A group of skiers are terrorized during spring break by some sharks that swim through the snow."
+          ]
+        },
+        {
+          "csv_record_including_header": 35589,
+          "field_count": 15,
+          "raw_fields": [
+            " Avalanche Sharks tells the story of a bikini contest that turns into a horrifying affair when it is hit by a shark avalanche.",
+            "2.185485",
+            "/zaSf5OG7V8X8gqFvly88zDdRm46.jpg",
+            "[{'name': 'Odyssey Media', 'id': 17161}, {'name': 'Pulser Productions', 'id': 18012}, {'name': 'Rogue State', 'id': 18013}, {'name': 'The Cartel', 'id': 23822}]",
+            "[{'iso_3166_1': 'CA', 'name': 'Canada'}]",
+            "2014-01-01",
+            "0",
+            "82.0",
+            "[{'iso_639_1': 'en', 'name': 'English'}]",
+            "Released",
+            "Beware Of Frost Bites",
+            "Avalanche Sharks",
+            "False",
+            "4.3",
+            "22"
+          ]
+        }
+      ],
+      "columns": 24,
+      "headers": [
+        "adult",
+        "belongs_to_collection",
+        "budget",
+        "genres",
+        "homepage",
+        "id",
+        "imdb_id",
+        "original_language",
+        "original_title",
+        "overview",
+        "popularity",
+        "poster_path",
+        "production_companies",
+        "production_countries",
+        "release_date",
+        "revenue",
+        "runtime",
+        "spoken_languages",
+        "status",
+        "tagline",
+        "title",
+        "video",
+        "vote_average",
+        "vote_count"
+      ],
+      "size_bytes": 34445126,
+      "sha256": "37ec322786b136a24604564e55160be75f8937546f11cb1a990076971fa895fd",
+      "exact_duplicate_rows_beyond_first": 17,
+      "blank_by_column": {
+        "adult": 0,
+        "belongs_to_collection": 40970,
+        "budget": 0,
+        "genres": 0,
+        "homepage": 37682,
+        "id": 0,
+        "imdb_id": 17,
+        "original_language": 11,
+        "original_title": 0,
+        "overview": 959,
+        "popularity": 0,
+        "poster_path": 383,
+        "production_companies": 0,
+        "production_countries": 0,
+        "release_date": 84,
+        "revenue": 0,
+        "runtime": 257,
+        "spoken_languages": 0,
+        "status": 81,
+        "tagline": 25049,
+        "title": 0,
+        "video": 0,
+        "vote_average": 0,
+        "vote_count": 0
+      },
+      "profile_scope": "Per-column and semantic counts include only full-width CSV records; malformed records are separately retained in this report."
+    },
+    "ratings_small.csv": {
+      "rows": 100004,
+      "well_formed_rows_profiled": 100004,
+      "malformed_row_count": 0,
+      "malformed_csv_records": [],
+      "columns": 4,
+      "headers": [
+        "userId",
+        "movieId",
+        "rating",
+        "timestamp"
+      ],
+      "size_bytes": 2438266,
+      "sha256": "821795331fd974bbe7a8416f2a7eec2b548a485dedb47a073580b0a9a8a0a8d2",
+      "exact_duplicate_rows_beyond_first": 0,
+      "blank_by_column": {
+        "userId": 0,
+        "movieId": 0,
+        "rating": 0,
+        "timestamp": 0
+      },
+      "profile_scope": "Per-column and semantic counts include only full-width CSV records; malformed records are separately retained in this report."
+    },
+    "links_small.csv": {
+      "rows": 9125,
+      "well_formed_rows_profiled": 9125,
+      "malformed_row_count": 0,
+      "malformed_csv_records": [],
+      "columns": 3,
+      "headers": [
+        "movieId",
+        "imdbId",
+        "tmdbId"
+      ],
+      "size_bytes": 183372,
+      "sha256": "772cb400f68f03cc61b112a544601d25571b168788dab7dc96f462d93059c49f",
+      "exact_duplicate_rows_beyond_first": 0,
+      "blank_by_column": {
+        "movieId": 0,
+        "imdbId": 0,
+        "tmdbId": 13
+      },
+      "profile_scope": "Per-column and semantic counts include only full-width CSV records; malformed records are separately retained in this report."
+    }
+  },
+  "movies": {
+    "valid_positive_id_rows": 45460,
+    "unique_valid_ids": 45430,
+    "invalid_id_rows": 0,
+    "invalid_id_examples": [],
+    "duplicate_id_values": 29,
+    "duplicate_id_rows_beyond_first": 30,
+    "duplicate_id_examples": [
+      {
+        "id": 105045,
+        "rows": 2
+      },
+      {
+        "id": 132641,
+        "rows": 2
+      },
+      {
+        "id": 22649,
+        "rows": 2
+      },
+      {
+        "id": 84198,
+        "rows": 2
+      },
+      {
+        "id": 10991,
+        "rows": 2
+      },
+      {
+        "id": 110428,
+        "rows": 2
+      },
+      {
+        "id": 15028,
+        "rows": 2
+      },
+      {
+        "id": 12600,
+        "rows": 2
+      },
+      {
+        "id": 109962,
+        "rows": 2
+      },
+      {
+        "id": 4912,
+        "rows": 2
+      },
+      {
+        "id": 5511,
+        "rows": 2
+      },
+      {
+        "id": 23305,
+        "rows": 2
+      },
+      {
+        "id": 69234,
+        "rows": 2
+      },
+      {
+        "id": 14788,
+        "rows": 2
+      },
+      {
+        "id": 77221,
+        "rows": 2
+      }
+    ],
+    "numeric": {
+      "budget": {
+        "blank": 0,
+        "invalid_or_nonfinite": 0,
+        "invalid_examples": [],
+        "out_of_range": 0,
+        "out_of_range_record_examples": [],
+        "noninteger": 0,
+        "integer_required": false,
+        "zero": 36570,
+        "finite_values": 45460,
+        "min": 0.0,
+        "max": 380000000.0
+      },
+      "revenue": {
+        "blank": 0,
+        "invalid_or_nonfinite": 0,
+        "invalid_examples": [],
+        "out_of_range": 0,
+        "out_of_range_record_examples": [],
+        "noninteger": 0,
+        "integer_required": false,
+        "zero": 38052,
+        "finite_values": 45460,
+        "min": 0.0,
+        "max": 2787965087.0
+      },
+      "runtime": {
+        "blank": 257,
+        "invalid_or_nonfinite": 0,
+        "invalid_examples": [],
+        "out_of_range": 0,
+        "out_of_range_record_examples": [],
+        "noninteger": 0,
+        "integer_required": false,
+        "zero": 1558,
+        "finite_values": 45203,
+        "min": 0.0,
+        "max": 1256.0
+      },
+      "popularity": {
+        "blank": 0,
+        "invalid_or_nonfinite": 0,
+        "invalid_examples": [],
+        "out_of_range": 0,
+        "out_of_range_record_examples": [],
+        "noninteger": 45394,
+        "integer_required": false,
+        "zero": 66,
+        "finite_values": 45460,
+        "min": 0.0,
+        "max": 547.488298
+      },
+      "vote_average": {
+        "blank": 0,
+        "invalid_or_nonfinite": 0,
+        "invalid_examples": [],
+        "out_of_range": 0,
+        "out_of_range_record_examples": [],
+        "noninteger": 33819,
+        "integer_required": false,
+        "zero": 2998,
+        "finite_values": 45460,
+        "min": 0.0,
+        "max": 10.0
+      },
+      "vote_count": {
+        "blank": 0,
+        "invalid_or_nonfinite": 0,
+        "invalid_examples": [],
+        "out_of_range": 0,
+        "out_of_range_record_examples": [],
+        "noninteger": 0,
+        "integer_required": true,
+        "zero": 2899,
+        "finite_values": 45460,
+        "min": 0.0,
+        "max": 14075.0
+      }
+    },
+    "dates": {
+      "valid": 45376,
+      "blank": 84,
+      "invalid": 0,
+      "invalid_examples": [],
+      "min": "1874-12-09",
+      "max": "2020-12-16",
+      "after_publisher_description_cutoff_2017_07_31": 40
+    },
+    "genres": {
+      "parseable": 45460,
+      "invalid": 0,
+      "empty_lists": 2442,
+      "names_on_rows_with_id_and_title": {
+        "Action": 6594,
+        "Adventure": 3496,
+        "Animation": 1934,
+        "Comedy": 13182,
+        "Crime": 4307,
+        "Documentary": 3932,
+        "Drama": 20264,
+        "Family": 2770,
+        "Fantasy": 2313,
+        "Foreign": 1622,
+        "History": 1398,
+        "Horror": 4672,
+        "Music": 1598,
+        "Mystery": 2467,
+        "Romance": 6735,
+        "Science Fiction": 3047,
+        "TV Movie": 766,
+        "Thriller": 7623,
+        "War": 1323,
+        "Western": 1042
+      }
+    },
+    "posters": {
+      "present": 45077,
+      "blank": 383,
+      "malformed_paths": 0,
+      "malformed_examples": [],
+      "live_availability_checked": false
+    },
+    "target_feasibility_only_not_an_agreed_cutoff": {
+      "rows_with_valid_id_title_rating_and_at_least_1_vote": 42561,
+      "rows_with_valid_id_title_rating_and_at_least_50_votes": 9151,
+      "rows_at_least_50_votes_and_rating_at_least_7": 2503,
+      "note": "Conteos preliminares de filas, con duplicados todavia presentes. No se aplica filtro."
+    }
+  },
+  "ratings": {
+    "unique_users": 671,
+    "unique_movielens_movies": 9066,
+    "invalid_user_ids": 0,
+    "invalid_movie_ids": 0,
+    "duplicate_user_movie_rows_beyond_first": 0,
+    "rating": {
+      "blank": 0,
+      "invalid_or_nonfinite": 0,
+      "invalid_examples": [],
+      "out_of_range": 0,
+      "out_of_range_record_examples": [],
+      "noninteger": 25498,
+      "integer_required": false,
+      "zero": 0,
+      "finite_values": 100004,
+      "min": 0.5,
+      "max": 5.0
+    },
+    "ratings_outside_half_star_steps": 0,
+    "min_ratings_per_user": 20,
+    "max_ratings_per_user": 2391,
+    "timestamps": {
+      "invalid": 0,
+      "min_utc": "1995-01-09T11:46:49+00:00",
+      "max_utc": "2016-10-16T17:57:24+00:00"
+    }
+  },
+  "links": {
+    "unique_movielens_ids": 9125,
+    "invalid_movielens_ids": 0,
+    "duplicate_movielens_id_rows_beyond_first": 0,
+    "missing_tmdb_ids": 13,
+    "invalid_nonempty_tmdb_ids": 0,
+    "duplicate_tmdb_id_values": 0,
+    "duplicate_tmdb_id_rows_beyond_first": 0
+  },
+  "join": {
+    "method": "ratings.movieId -> links.movieId -> links.tmdbId = movies.id; full-width metadata records only, membership only, no materialized join",
+    "ratings_total": 100004,
+    "matched_rating_records": 99810,
+    "matched_percent": 99.806,
+    "unmatched_rating_records": 194,
+    "breakdown": {
+      "matched_by_id": 99810,
+      "missing_or_invalid_tmdbId": 71,
+      "tmdbId_not_in_metadata": 123
+    },
+    "matched_unique_movielens_movies": 9025,
+    "matched_unique_tmdb_movies": 9025,
+    "matched_unique_users": 671,
+    "rating_records_targeting_duplicate_metadata_ids": 40,
+    "extra_rating_rows_a_naive_join_would_create": 40,
+    "note": "Compatibilidad potencial por identificador sobre registros de ancho completo; excluye seis registros malformados. No son datos limpios ni una particion de evaluacion."
+  },
+  "raw_unchanged": true
+}

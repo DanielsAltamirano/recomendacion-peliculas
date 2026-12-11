@@ -7,17 +7,35 @@ venv/
 env/
 *.egg-info/
 .pytest_cache/
+.ipynb_checkpoints/
 
 # Entorno y secretos
 .env
-.env.local
+.env.*
+!.env.example
 
 # Datasets pesados y binarios temporales
+/data/raw/*.csv
 src/data/*.zip
 src/data/ml-latest-small/
 *.pkl
 *.joblib
 *.h5
+
+# Archivos temporales de desarrollo
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+/.probabilistic_tmp_*/
+/pelis-etl-stage-*/
+
+# Distribuciones y respaldos locales
+/Actualizaciones/
+/Respaldos/
+/Actualizacion_*/
+/Actualizacion_*.zip
+/aplicar_actualizacion.py
 
 # IDEs y Sistema Operativo
 .vscode/

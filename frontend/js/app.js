@@ -1472,9 +1472,9 @@ async function initProbabilistic() {
         <div class="kpi-foot">Rango Intercuartil (IQR): ${stats.iqr_rating.toFixed(2)}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">P(Rating ≥ 4.0)</div>
+        <div class="kpi-label">P(Rating ≥ ${stats.high_rating_threshold ?? 4.0})</div>
         <div class="kpi-value" id="kpiProbGe4">0.0%</div>
-        <div class="kpi-foot">Probabilidad empírica de éxito</div>
+        <div class="kpi-foot">Probabilidad empírica de nota alta</div>
       </div>
     `;
 
