@@ -71,4 +71,13 @@ export const ApiClient = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  translateText: (text, sourceLang = "en", targetLang = "es") =>
+    request("/api/translate", {
+      method: "POST",
+      body: JSON.stringify({
+        text,
+        source_lang: sourceLang,
+        target_lang: targetLang,
+      }),
+    }),
 };

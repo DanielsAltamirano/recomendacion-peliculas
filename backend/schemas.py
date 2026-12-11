@@ -10,6 +10,7 @@ class MovieItem(BaseModel):
     avg_rating: float = Field(..., ge=0.0, le=5.0)
     vote_count: int = Field(..., ge=0)
     tmdbId: Optional[int] = None
+    imdbId: Optional[str] = None
     poster_url: Optional[str] = None
     synopsis: Optional[str] = None
     similarity_score: Optional[float] = Field(None, ge=0.0, le=1.0)
@@ -22,7 +23,23 @@ class RecommendationRequest(BaseModel):
     movie_id: Optional[int] = Field(None, description="ID de película base seleccionada por el usuario")
     favorite_genres: List[str] = Field(default_factory=list, description="Lista de géneros preferidos")
     strategy: str = Field("knn_cosine", description="Estrategia: knn_cosine | content | baseline")
-    top_k: int = Field(10, ge=5, le=20, description="Cantidad de recomendaciones (5 o 10)")
+    top_k: int = Field(10, ge=5, le=20, description="Cantidad de recomendaciones (5 a 20)")
+    era_preference: str = Field(
+        "auto",
+        description="Preferencia de época: auto | modern_2000 | recent_2010 | classics | all",
+    )
+    liked_movie_ids: List[int] = Field(
+        default_factory=list,
+        description="IDs marcados con Me gusta por el perfil activo",
+    )
+    disliked_movie_ids: List[int] = Field(
+        default_factory=list,
+        description="IDs marcados con No me gusta por el perfil activo",
+    )
+    exclude_movie_ids: List[int] = Field(
+        default_factory=list,
+        description="IDs adicionales a excluir (ej. películas ya vistas)",
+    )
 
 
 class RecommendationResponse(BaseModel):
@@ -69,3 +86,16 @@ class MLPredictionResponse(BaseModel):
     confidence_interval: List[float]
     decision_rule_path: List[str]
     model_used: str
+
+
+class TranslateRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=2500, description="Texto o sinopsis a traducir")
+    source_lang: str = Field("en", description="Idioma origen")
+    target_lang: str = Field("es", description="Idioma destino")
+
+
+class TranslateResponse(BaseModel):
+    translated_text: str
+    cached: bool
+    provider: str
+    ok: bool

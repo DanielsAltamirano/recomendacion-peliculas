@@ -12,6 +12,8 @@ from backend.schemas import (
     ProbabilisticInferenceResponse,
     MLPredictionRequest,
     MLPredictionResponse,
+    TranslateRequest,
+    TranslateResponse,
 )
 from backend.services.ml_adapter import (
     is_ml_connected,
@@ -36,6 +38,7 @@ from backend.services.tmdb_service import (
     is_tmdb_configured,
     resolve_live_poster,
 )
+from backend.services.translation_service import translate_text_es
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -146,6 +149,10 @@ async def create_recommendations(payload: RecommendationRequest):
         favorite_genres=payload.favorite_genres,
         strategy=payload.strategy,
         top_k=payload.top_k,
+        era_preference=payload.era_preference,
+        liked_movie_ids=payload.liked_movie_ids,
+        disliked_movie_ids=payload.disliked_movie_ids,
+        exclude_movie_ids=payload.exclude_movie_ids,
     )
     result["recommendations"] = await enrich_movies_with_tmdb(result["recommendations"])
     if result.get("seed_movie"):
@@ -181,6 +188,15 @@ async def ml_predict(payload: MLPredictionRequest):
         year=payload.year,
         vote_count=payload.vote_count,
         avg_genre_rating=payload.avg_genre_rating,
+    )
+
+
+@app.post("/api/translate", response_model=TranslateResponse)
+async def translate_synopsis(payload: TranslateRequest):
+    return await translate_text_es(
+        text=payload.text,
+        source_lang=payload.source_lang,
+        target_lang=payload.target_lang,
     )
 
 

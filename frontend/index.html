@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="/css/styles.css?v=5" />
+  <link rel="stylesheet" href="/css/styles.css?v=7" />
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -85,10 +85,31 @@
       </nav>
 
       <div class="nav-actions">
-        <button id="profileNavBtn" type="button" class="profile-nav-btn" title="Abrir mi perfil y biblioteca">
-          <span id="navAvatarInitials" class="profile-avatar-sm">DA</span>
-          <span id="navProfileName" class="profile-nav-name">Daniels</span>
-        </button>
+        <div class="profile-menu-wrap">
+          <button id="profileNavBtn" type="button" class="profile-nav-btn" aria-expanded="false" aria-haspopup="menu" title="Cambiar o crear perfil">
+            <span id="navAvatarInitials" class="profile-avatar-sm">DA</span>
+            <span id="navProfileName" class="profile-nav-name">Daniels</span>
+            <svg class="profile-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <div id="profileDropdown" class="profile-dropdown" role="menu" hidden>
+            <div class="profile-dd-header">Perfiles en Cine Plus</div>
+            <div id="profileDropdownList" class="profile-dd-list"></div>
+            <div class="profile-dd-divider"></div>
+            <div class="profile-dd-actions">
+              <button id="ddCreateProfileBtn" type="button" class="profile-dd-action-btn is-primary">
+                <span>+ Crear nuevo usuario</span>
+              </button>
+              <button id="ddCompareProfilesBtn" type="button" class="profile-dd-action-btn">
+                <span>Comparar perfiles</span>
+              </button>
+              <button id="ddOpenLibraryBtn" type="button" class="profile-dd-action-btn">
+                <span>Abrir Mi Biblioteca</span>
+              </button>
+            </div>
+          </div>
+        </div>
         <button id="themeToggle" type="button" class="theme-toggle" aria-label="Cambiar tema de color" title="Cambiar tema">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
@@ -120,6 +141,14 @@
             <h1 id="heroTitle" class="hero-movie-title">Cargando cartelera...</h1>
             <div id="heroMeta" class="hero-meta"></div>
             <p id="heroSynopsis" class="hero-synopsis"></p>
+            <div class="synopsis-translate-row">
+              <button id="heroBtnTranslate" type="button" class="btn-translate-synopsis" hidden>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>
+                </svg>
+                <span>Traducir al español</span>
+              </button>
+            </div>
             <div id="heroGenres" class="hero-genres"></div>
 
             <div class="hero-actions">
@@ -235,6 +264,16 @@
             <div id="quickPickBar" class="quick-pick-bar"></div>
 
             <div class="filter-switches-row">
+              <div class="era-control-group">
+                <span class="form-label" style="margin-right:2px;">Época:</span>
+                <div id="eraSegment" class="segmented-control" role="group" aria-label="Preferencia de época">
+                  <button type="button" class="seg-btn" data-era="auto">Auto</button>
+                  <button type="button" class="seg-btn active" data-era="modern_2000">2000+</button>
+                  <button type="button" class="seg-btn" data-era="recent_2010">2010+</button>
+                  <button type="button" class="seg-btn" data-era="classics">Clásicos</button>
+                  <button type="button" class="seg-btn" data-era="all">Todas</button>
+                </div>
+              </div>
               <button id="btnHideWatched" type="button" class="btn-secondary" aria-pressed="false" title="Ocultar películas que ya marcaste como vistas">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
@@ -374,8 +413,11 @@
         </div>
 
         <div class="profile-actions">
+          <button id="btnOpenCreateProfile" type="button" class="btn-primary">+ Nuevo usuario</button>
+          <button id="btnOpenCompareProfiles" type="button" class="btn-secondary">Comparar perfiles</button>
           <button id="btnLoadDemoProfile" type="button" class="btn-secondary">Cargar gustos de ejemplo</button>
           <button id="btnResetProfile" type="button" class="btn-ghost-sm">Limpiar biblioteca</button>
+          <button id="btnDeleteProfile" type="button" class="btn-ghost-sm btn-danger-ghost" hidden>Eliminar perfil</button>
         </div>
       </div>
 
@@ -671,6 +713,14 @@
         <h2 id="modalTitle" class="modal-movie-title"></h2>
         <div id="modalGenres" class="modal-genres"></div>
         <p id="modalSynopsis" class="modal-synopsis"></p>
+        <div class="synopsis-translate-row">
+          <button id="modalBtnTranslate" type="button" class="btn-translate-synopsis" hidden>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>
+            </svg>
+            <span>Traducir al español</span>
+          </button>
+        </div>
         <div class="hypothesis-box" style="margin:0;">
           <div class="kpi-label" style="margin-bottom:0.3rem;">¿Por qué Cine Plus la recomienda?</div>
           <p id="modalReason" style="font-size:0.88rem;line-height:1.5;"></p>
@@ -703,6 +753,113 @@
     </div>
   </div>
 
+  <!-- Modal: Crear Nuevo Usuario (Onboarding en vivo para Demo) -->
+  <div id="createProfileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="createProfileTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-wide-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:0.2rem;">Personalización Multi-Usuario</div>
+          <h2 id="createProfileTitle" class="modal-movie-title">Crear nuevo perfil</h2>
+          <p class="card-subtitle">Configura gustos en segundos para ver recomendaciones adaptadas en tiempo real.</p>
+        </div>
+        <button id="closeCreateProfileBtn" type="button" class="modal-close" aria-label="Cerrar asistente">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="createProfileForm" class="wizard-body">
+        <div class="wizard-step">
+          <div class="wizard-step-label">1. Nombre y color de perfil</div>
+          <div class="wizard-identity-row">
+            <div id="wizardAvatarPreview" class="profile-avatar-lg">PR</div>
+            <div style="flex:1;min-width:200px;">
+              <input
+                id="newProfileNameInput"
+                type="text"
+                class="search-input wizard-name-input"
+                maxlength="28"
+                placeholder="Ej. Prof. García o Ana"
+                required
+              />
+              <div id="wizardColorPicker" class="avatar-color-row" role="group" aria-label="Color de avatar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-step">
+          <div class="wizard-step-label">2. Géneros favoritos y época preferida</div>
+          <div id="wizardGenreGrid" class="wizard-genre-chips"></div>
+          <div class="wizard-era-row">
+            <span class="form-label" style="margin:0;">Época preferida:</span>
+            <div id="wizardEraSegment" class="segmented-control" role="group" aria-label="Época del nuevo usuario">
+              <button type="button" class="seg-btn active" data-era="modern_2000">Modernas 2000+</button>
+              <button type="button" class="seg-btn" data-era="recent_2010">Recientes 2010+</button>
+              <button type="button" class="seg-btn" data-era="classics">Clásicos &lt;1995</button>
+              <button type="button" class="seg-btn" data-era="all">Todas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-step">
+          <div class="wizard-step-header">
+            <span class="wizard-step-label" style="margin:0;">3. Elige 2 o 3 películas que te gusten (opcional)</span>
+            <span id="wizardPickedCount" class="badge badge-blue">0 seleccionadas</span>
+          </div>
+          <input
+            id="wizardMovieSearchInput"
+            type="search"
+            class="search-input wizard-movie-search"
+            placeholder="Buscar película favorita (ej. Dune, Parasite, Gladiator, La La Land)..."
+            autocomplete="off"
+          />
+          <div id="wizardMovieGrid" class="wizard-movie-grid"></div>
+        </div>
+
+        <div class="wizard-footer">
+          <button id="cancelCreateProfileBtn" type="button" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">Crear perfil y ver recomendaciones</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Comparador de Perfiles en Vivo -->
+  <div id="compareProfilesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="compareProfilesTitle">
+    <div class="modal-card modal-card-xl">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-wide-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:0.2rem;">Demo Multi-Usuario en Tiempo Real</div>
+          <h2 id="compareProfilesTitle" class="modal-movie-title">Comparar perfiles y recomendaciones</h2>
+          <p class="card-subtitle">Contrasta en vivo cómo Cine Plus adapta el Top 6 según los gustos de cada persona.</p>
+        </div>
+        <button id="closeCompareProfilesBtn" type="button" class="modal-close" aria-label="Cerrar comparador">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="compare-profiles-controls">
+        <div class="form-group">
+          <label class="form-label" for="compareProfileSelectA">Perfil A</label>
+          <select id="compareProfileSelectA" class="select-control"></select>
+        </div>
+        <div class="compare-vs-pill" aria-hidden="true">VS</div>
+        <div class="form-group">
+          <label class="form-label" for="compareProfileSelectB">Perfil B</label>
+          <select id="compareProfileSelectB" class="select-control"></select>
+        </div>
+      </div>
+
+      <div id="compareProfilesBanner" class="compare-banner" hidden></div>
+      <div id="compareProfilesBody" class="compare-profiles-body"></div>
+    </div>
+  </div>
+
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
   <footer>
@@ -710,6 +867,6 @@
     <span>Daniels · Cristian · Juan Manuel</span>
   </footer>
 
-  <script type="module" src="/js/app.js?v=5"></script>
+  <script type="module" src="/js/app.js?v=7"></script>
 </body>
 </html>

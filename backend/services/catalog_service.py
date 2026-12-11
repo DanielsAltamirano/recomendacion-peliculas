@@ -16,6 +16,7 @@ from backend.services.mock_data import ALL_GENRES, MOCK_MOVIES
 
 _ROOT = Path(__file__).resolve().parents[2]
 _DATA_DIR = _ROOT / "data" / "processed"
+_ADDON_PATH = _ROOT / "data" / "modern_catalog_addon.json"
 _TMDB_IMG_BASE = "https://image.tmdb.org/t/p/w500"
 
 _CATALOG_DF: Optional[pd.DataFrame] = None
@@ -122,7 +123,7 @@ def _build_catalog_df() -> pd.DataFrame:
 
     tmdb_votes = pd.to_numeric(merged.get("vote_count"), errors="coerce").fillna(0).clip(lower=0).astype(int)
     ml_votes = pd.to_numeric(merged["ml_vote_count"], errors="coerce")
-    vote_counts = np.where(ml_votes.notna() & (ml_votes > 0), ml_votes.fillna(0).astype(int), tmdb_votes)
+    vote_counts = np.maximum(tmdb_votes, ml_votes.fillna(0).astype(int))
 
     pop_raw = pd.to_numeric(merged.get("popularity"), errors="coerce").fillna(0.0)
     popularity_score = (vote_counts.astype(float) + pop_raw.astype(float) * 2.0).round(4)
@@ -141,7 +142,7 @@ def _build_catalog_df() -> pd.DataFrame:
         if tid and iid:
             _TMDB_TO_IMDB[int(tid)] = iid
 
-    return pd.DataFrame(
+    base_df = pd.DataFrame(
         {
             "movieId": movie_ids.astype(int),
             "tmdbId": tmdb_ids.astype(int),
@@ -159,6 +160,54 @@ def _build_catalog_df() -> pd.DataFrame:
             "synopsis": synopses,
         }
     )
+
+    if _ADDON_PATH.exists():
+        try:
+            with open(_ADDON_PATH, "r", encoding="utf-8") as fh:
+                addon_items = json.load(fh)
+            if isinstance(addon_items, list) and addon_items:
+                existing_keys = set(zip(base_df["title_lower"], base_df["year"]))
+                addon_rows = []
+                for item in addon_items:
+                    title = str(item.get("title") or "").strip()
+                    year = int(item.get("year") or 2022)
+                    if not title or (title.lower(), year) in existing_keys:
+                        continue
+                    existing_keys.add((title.lower(), year))
+                    mid = int(item["movieId"])
+                    tid = int(item.get("tmdbId") or (9_000_000 + (mid % 1_000_000)))
+                    iid = str(item.get("imdbId") or "").strip() or None
+                    if tid and iid:
+                        _TMDB_TO_IMDB[tid] = iid
+                    votes = int(item.get("vote_count") or 5000)
+                    addon_rows.append(
+                        {
+                            "movieId": mid,
+                            "tmdbId": tid,
+                            "imdbId": iid,
+                            "has_poster": bool(iid or item.get("poster_url")),
+                            "title": title,
+                            "title_lower": title.lower(),
+                            "year": year,
+                            "year_str": str(year),
+                            "genres": _parse_genres(item.get("genres")),
+                            "avg_rating": round(float(item.get("avg_rating") or 4.0), 2),
+                            "vote_count": votes,
+                            "popularity_score": float(votes) + 300.0,
+                            "poster_url": item.get("poster_url"),
+                            "synopsis": item.get("synopsis"),
+                        }
+                    )
+                if addon_rows:
+                    base_df = pd.concat([base_df, pd.DataFrame(addon_rows)], ignore_index=True)
+        except Exception:
+            pass
+
+    return base_df
+
+
+def get_catalog_dataframe() -> pd.DataFrame:
+    return _get_catalog_df()
 
 
 def get_imdb_id_by_tmdb(tmdb_id: Optional[int]) -> Optional[str]:

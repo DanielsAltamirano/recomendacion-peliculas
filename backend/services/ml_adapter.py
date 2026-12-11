@@ -7,6 +7,12 @@ coseno de géneros + ranking ponderado + predictor heurístico) para pruebas com
 """
 import math
 from typing import List, Dict, Any, Optional
+from backend.services.catalog_service import get_full_catalog_genres
+from backend.services.recommender_engine import (
+    get_recommender_count,
+    search_catalog_movies,
+    recommend_modern_movies,
+)
 from backend.services.mock_data import (
     MOCK_MOVIES,
     ALL_GENRES,
@@ -27,11 +33,14 @@ def is_ml_connected() -> bool:
 
 
 def get_catalog_count() -> int:
-    if _REAL_ML is not None and hasattr(_REAL_ML, "_get_engine"):
-        try:
-            return int(len(_REAL_ML._get_engine().df))
-        except Exception:
-            pass
+    try:
+        return get_recommender_count()
+    except Exception:
+        if _REAL_ML is not None and hasattr(_REAL_ML, "_get_engine"):
+            try:
+                return int(len(_REAL_ML._get_engine().df))
+            except Exception:
+                pass
     return len(MOCK_MOVIES)
 
 
@@ -44,8 +53,11 @@ def _cosine_similarity_genres(g1: List[str], g2: List[str]) -> float:
 
 
 def list_catalog(query: Optional[str] = None, genre: Optional[str] = None, limit: int = 50) -> List[Dict[str, Any]]:
-    if _REAL_ML is not None and hasattr(_REAL_ML, "get_catalog"):
-        return _REAL_ML.get_catalog(query=query, genre=genre, limit=limit)
+    try:
+        return search_catalog_movies(query=query, genre=genre, limit=limit)
+    except Exception:
+        if _REAL_ML is not None and hasattr(_REAL_ML, "get_catalog"):
+            return _REAL_ML.get_catalog(query=query, genre=genre, limit=limit)
 
     items = MOCK_MOVIES
     if query:
@@ -57,6 +69,12 @@ def list_catalog(query: Optional[str] = None, genre: Optional[str] = None, limit
 
 
 def list_genres() -> List[str]:
+    try:
+        genres = get_full_catalog_genres()
+        if genres:
+            return genres
+    except Exception:
+        pass
     if _REAL_ML is not None and hasattr(_REAL_ML, "get_genres"):
         return _REAL_ML.get_genres()
     return ALL_GENRES
@@ -67,16 +85,32 @@ def recommend_movies(
     favorite_genres: List[str],
     strategy: str = "knn_cosine",
     top_k: int = 10,
+    era_preference: str = "auto",
+    liked_movie_ids: Optional[List[int]] = None,
+    disliked_movie_ids: Optional[List[int]] = None,
+    exclude_movie_ids: Optional[List[int]] = None,
 ) -> Dict[str, Any]:
-    if _REAL_ML is not None:
-        res = _REAL_ML.get_recommendations(
+    try:
+        return recommend_modern_movies(
             movie_id=movie_id,
-            genres=favorite_genres,
+            favorite_genres=favorite_genres,
             strategy=strategy,
             top_k=top_k,
+            era_preference=era_preference,
+            liked_movie_ids=liked_movie_ids,
+            disliked_movie_ids=disliked_movie_ids,
+            exclude_movie_ids=exclude_movie_ids,
         )
-        res["source_mode"] = "real_model"
-        return res
+    except Exception:
+        if _REAL_ML is not None:
+            res = _REAL_ML.get_recommendations(
+                movie_id=movie_id,
+                genres=favorite_genres,
+                strategy=strategy,
+                top_k=top_k,
+            )
+            res["source_mode"] = "real_model"
+            return res
 
     strategy_map = {
         "knn_cosine": "KNN con Similitud Coseno (Personalizado)",

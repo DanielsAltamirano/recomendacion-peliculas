@@ -1,5 +1,5 @@
-import { ApiClient } from "./api.js?v=5";
-import { resolvePosterUrl, generateFallbackPoster } from "./posters.js?v=5";
+import { ApiClient } from "./api.js?v=7";
+import { resolvePosterUrl, generateFallbackPoster } from "./posters.js?v=7";
 import {
   renderRatingDistributionChart,
   renderGenreRatingsChart,
@@ -7,9 +7,18 @@ import {
   renderRankingComparisonChart,
   refreshAllChartThemes,
   resizeAllCharts,
-} from "./charts.js?v=5";
+} from "./charts.js?v=7";
 import {
+  AVATAR_COLORS,
+  ERA_LABELS,
+  listProfiles,
   getProfile,
+  getProfileById,
+  switchProfile,
+  createProfile,
+  updateProfilePreferences,
+  deleteProfile,
+  getProfileTastePayload,
   setProfileName,
   resetProfile,
   loadDemoProfile,
@@ -24,7 +33,7 @@ import {
   getLibraryMovies,
   getTopAffinityGenres,
   getProfileInitials,
-} from "./profile.js?v=5";
+} from "./profile.js?v=7";
 
 const ICONS = {
   bookmark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 011 1v15l-7-4-7 4V5a1 1 0 011-1z"/></svg>`,
@@ -57,8 +66,9 @@ const HERO_GENRE_TINTS = {
 const state = {
   movies: [],
   genres: [],
-  selectedGenres: ["Sci-Fi", "Thriller"],
+  selectedGenres: ["Science Fiction", "Action", "Thriller"],
   selectedMovieId: null,
+  eraPreference: "modern_2000",
   strategy: "knn_cosine",
   topK: 10,
   hideWatched: false,
@@ -97,6 +107,83 @@ const _livePosterCache = new Map();
 const _posterInFlightMap = new Map();
 const _posterQueue = [];
 let _posterActiveCount = 0;
+
+const _synopsisTranslationCache = new Map();
+const _translatedViewState = { hero: false, modal: false };
+
+function getTranslationKey(movie) {
+  if (!movie) return "";
+  return `${movie.movieId || ""}|${String(movie.synopsis || "").slice(0, 80)}`;
+}
+
+function syncTranslateButton(btnEl, synopsisEl, movie, slotKey, fallbackText) {
+  if (!synopsisEl) return;
+  const rawSynopsis = String(movie?.synopsis || "").trim();
+  if (!rawSynopsis) {
+    synopsisEl.textContent = fallbackText;
+    if (btnEl) btnEl.hidden = true;
+    return;
+  }
+
+  const tKey = getTranslationKey(movie);
+  const showSpanish = Boolean(_translatedViewState[slotKey] && _synopsisTranslationCache.has(tKey));
+  synopsisEl.textContent = showSpanish ? _synopsisTranslationCache.get(tKey) : rawSynopsis;
+
+  if (!btnEl) return;
+  btnEl.hidden = false;
+  btnEl.disabled = false;
+  btnEl.classList.remove("is-loading");
+  btnEl.classList.toggle("is-translated", showSpanish);
+  const labelEl = btnEl.querySelector("span");
+  if (labelEl) {
+    labelEl.textContent = showSpanish ? "Ver original (EN)" : "Traducir al español";
+  }
+}
+
+async function toggleSynopsisTranslation(btnEl, synopsisEl, movie, slotKey, getCurrentMovieFn) {
+  if (!movie?.synopsis || !btnEl || !synopsisEl) return;
+  const tKey = getTranslationKey(movie);
+
+  if (_translatedViewState[slotKey]) {
+    _translatedViewState[slotKey] = false;
+    syncTranslateButton(btnEl, synopsisEl, movie, slotKey, movie.synopsis);
+    return;
+  }
+
+  if (_synopsisTranslationCache.has(tKey)) {
+    _translatedViewState[slotKey] = true;
+    syncTranslateButton(btnEl, synopsisEl, movie, slotKey, movie.synopsis);
+    return;
+  }
+
+  btnEl.disabled = true;
+  btnEl.classList.add("is-loading");
+  const labelEl = btnEl.querySelector("span");
+  if (labelEl) labelEl.textContent = "Traduciendo...";
+
+  try {
+    const res = await ApiClient.translateText(movie.synopsis, "en", "es");
+    const activeMovie = getCurrentMovieFn ? getCurrentMovieFn() : movie;
+    if (!activeMovie || getTranslationKey(activeMovie) !== tKey) {
+      return;
+    }
+
+    if (res?.ok && res.translated_text) {
+      _synopsisTranslationCache.set(tKey, res.translated_text);
+      _translatedViewState[slotKey] = true;
+      syncTranslateButton(btnEl, synopsisEl, activeMovie, slotKey, activeMovie.synopsis);
+    } else {
+      syncTranslateButton(btnEl, synopsisEl, activeMovie, slotKey, activeMovie.synopsis);
+      showToast("No se pudo traducir la sinopsis en este momento");
+    }
+  } catch {
+    const activeMovie = getCurrentMovieFn ? getCurrentMovieFn() : movie;
+    if (activeMovie && getTranslationKey(activeMovie) === tKey) {
+      syncTranslateButton(btnEl, synopsisEl, activeMovie, slotKey, activeMovie.synopsis);
+    }
+    showToast("Error de conexión al traducir la sinopsis");
+  }
+}
 
 function getPosterKey(movie) {
   return `${movie?.imdbId || movie?.tmdbId || ""}|${String(movie?.title || "").toLowerCase()}|${movie?.year || ""}`;
@@ -418,7 +505,116 @@ function initTabs() {
     switchToView("discover");
   });
 
-  document.getElementById("profileNavBtn")?.addEventListener("click", () => {
+  initProfileDropdown();
+}
+
+/* ---------- Profile Switcher Dropdown & Active Profile Switching ---------- */
+function closeProfileDropdown() {
+  const btn = document.getElementById("profileNavBtn");
+  const dd = document.getElementById("profileDropdown");
+  if (dd) dd.hidden = true;
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function renderProfileDropdownList() {
+  const listEl = document.getElementById("profileDropdownList");
+  if (!listEl) return;
+  const profiles = listProfiles();
+  const active = getProfile();
+
+  listEl.innerHTML = "";
+  profiles.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `profile-dd-item ${p.id === active.id ? "active" : ""}`;
+    const eraLabel = ERA_LABELS[p.eraPreference] || "Modernas";
+    const genresTxt = (p.favoriteGenres || []).slice(0, 2).join(", ") || "Personalizado";
+    btn.innerHTML = `
+      <span class="profile-avatar-sm" style="background:${escapeHtml(p.avatarColor || "#0a84ff")};">${escapeHtml(getProfileInitials(p.name))}</span>
+      <div class="profile-dd-meta">
+        <div class="profile-dd-name">${escapeHtml(p.name)}</div>
+        <div class="profile-dd-sub">${escapeHtml(genresTxt)} · ${escapeHtml(eraLabel)}</div>
+      </div>
+      ${p.id === active.id ? `<span class="badge badge-blue">Activo</span>` : ""}
+    `;
+    btn.addEventListener("click", async () => {
+      closeProfileDropdown();
+      if (p.id !== active.id) {
+        await activateProfileById(p.id);
+      }
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+async function activateProfileById(profileId) {
+  const switched = switchProfile(profileId);
+  if (!switched) return;
+
+  state.selectedMovieId = null;
+  const searchInput = document.getElementById("movieSearchInput");
+  const clearBtn = document.getElementById("clearSearchBtn");
+  if (searchInput) searchInput.value = "";
+  if (clearBtn) clearBtn.hidden = true;
+
+  const taste = getProfileTastePayload(switched, state.movies);
+  state.selectedGenres = taste.favorite_genres.filter((g) => state.genres.includes(g));
+  if (!state.selectedGenres.length && state.genres.length) {
+    state.selectedGenres = ["Science Fiction", "Action"].filter((g) => state.genres.includes(g));
+  }
+  state.eraPreference = taste.era_preference || "modern_2000";
+
+  syncEraSegmentUI();
+  renderGenreChips();
+  updateActiveFiltersBadge();
+  syncAllProfileUI(false);
+
+  if (!switched.likes.length && !switched.favoriteGenres.length) {
+    const fallbackSeed = state.movies.find((m) => m.title.toLowerCase() === "interstellar") || state.movies[0];
+    state.selectedMovieId = fallbackSeed ? Number(fallbackSeed.movieId) : null;
+  }
+
+  await runRecommendations();
+  showToast(`Perfil activo: ${switched.name}`);
+}
+
+function initProfileDropdown() {
+  const btn = document.getElementById("profileNavBtn");
+  const dd = document.getElementById("profileDropdown");
+  if (!btn || !dd) return;
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpening = dd.hidden;
+    if (isOpening) {
+      renderProfileDropdownList();
+    }
+    dd.hidden = !isOpening;
+    btn.setAttribute("aria-expanded", isOpening ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".profile-menu-wrap")) {
+      closeProfileDropdown();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeProfileDropdown();
+  });
+
+  document.getElementById("ddCreateProfileBtn")?.addEventListener("click", () => {
+    closeProfileDropdown();
+    openCreateProfileModal();
+  });
+
+  document.getElementById("ddCompareProfilesBtn")?.addEventListener("click", () => {
+    closeProfileDropdown();
+    openCompareProfilesModal();
+  });
+
+  document.getElementById("ddOpenLibraryBtn")?.addEventListener("click", () => {
+    closeProfileDropdown();
     switchToView("library");
   });
 }
@@ -433,12 +629,16 @@ function syncHeaderProfile() {
   const navName = document.getElementById("navProfileName");
   const tabBadge = document.getElementById("libraryTabBadge");
 
-  if (navInitials) navInitials.textContent = initials;
+  if (navInitials) {
+    navInitials.textContent = initials;
+    navInitials.style.background = profile.avatarColor || "#0a84ff";
+  }
   if (navName) navName.textContent = profile.name;
   if (tabBadge) {
     tabBadge.textContent = String(counts.total);
     tabBadge.hidden = counts.total === 0;
   }
+  renderProfileDropdownList();
 }
 
 function handleMovieAction(actionType, movie, sourceButtonEl = null) {
@@ -458,7 +658,11 @@ function handleMovieAction(actionType, movie, sourceButtonEl = null) {
   }
 
   triggerPopBounce(sourceButtonEl);
-  syncAllProfileUI((actionType === "watched" && state.hideWatched) || actionType === "dislike");
+  syncAllProfileUI(
+    (actionType === "watched" && state.hideWatched) ||
+      actionType === "dislike" ||
+      (actionType === "like" && state.selectedMovieId === null)
+  );
 }
 
 function syncCardElementState(cardEl, movieId) {
@@ -517,7 +721,15 @@ function syncAllProfileUI(shouldRefreshRecs = false) {
 /* ---------- Google TV Hero Carousel + Ambient Color Morphing ---------- */
 function buildHeroSlides(movies, seedMovieId) {
   if (!movies.length) return [];
-  const preferredTitles = ["Inception", "Interstellar", "The Dark Knight", "Spirited Away", "The Matrix"];
+  const preferredTitles = [
+    "Interstellar",
+    "Dune",
+    "Baby Driver",
+    "Inception",
+    "Oppenheimer",
+    "Spider-Man: Into the Spider-Verse",
+    "The Dark Knight",
+  ];
   const slides = [];
 
   if (seedMovieId) {
@@ -606,10 +818,17 @@ function renderCurrentHeroSlide(animate = false) {
       <span>${Number(movie.vote_count).toLocaleString()} reseñas</span>
     `;
   }
-  if (synEl) {
-    synEl.textContent =
-      movie.synopsis || "Explora recomendaciones similares basadas en vectores de contenido y afinidad.";
+  if (animate) {
+    _translatedViewState.hero = false;
   }
+  const translateBtn = document.getElementById("heroBtnTranslate");
+  syncTranslateButton(
+    translateBtn,
+    synEl,
+    movie,
+    "hero",
+    "Explora recomendaciones similares basadas en vectores de contenido y afinidad."
+  );
   if (genresEl) {
     genresEl.innerHTML = (movie.genres || [])
       .map((g) => `<span class="badge badge-blue">${escapeHtml(g)}</span>`)
@@ -678,6 +897,16 @@ function initHeroCarousel() {
   });
   document.getElementById("heroBtnDislike")?.addEventListener("click", (e) => {
     handleMovieAction("dislike", state.heroSlides[state.heroIndex], e.currentTarget);
+  });
+  document.getElementById("heroBtnTranslate")?.addEventListener("click", () => {
+    const movie = state.heroSlides[state.heroIndex];
+    toggleSynopsisTranslation(
+      document.getElementById("heroBtnTranslate"),
+      document.getElementById("heroSynopsis"),
+      movie,
+      "hero",
+      () => state.heroSlides[state.heroIndex]
+    );
   });
 
   carousel.addEventListener("mouseenter", () => {
@@ -756,10 +985,17 @@ function updateActiveFiltersBadge() {
   if (!badge) return;
   const count =
     state.selectedGenres.length +
+    (state.eraPreference && state.eraPreference !== "auto" ? 1 : 0) +
     (state.hideWatched ? 1 : 0) +
     (state.compareMode ? 1 : 0);
   badge.textContent = String(count);
   badge.hidden = count === 0;
+}
+
+function syncEraSegmentUI() {
+  document.querySelectorAll("#eraSegment .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.era === state.eraPreference);
+  });
 }
 
 function initFiltersDrawer() {
@@ -772,19 +1008,72 @@ function initFiltersDrawer() {
     toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
   });
 
+  document.querySelectorAll("#eraSegment .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.eraPreference = btn.dataset.era || "modern_2000";
+      syncEraSegmentUI();
+      updateProfilePreferences({ eraPreference: state.eraPreference });
+      updateActiveFiltersBadge();
+      runRecommendations();
+    });
+  });
+
   document.getElementById("btnClearGenres")?.addEventListener("click", () => {
     state.selectedGenres = [];
+    updateProfilePreferences({ favoriteGenres: [] });
     renderGenreChips();
     updateActiveFiltersBadge();
     runRecommendations();
     showToast("Géneros limpiados");
   });
 
+  syncEraSegmentUI();
   updateActiveFiltersBadge();
 }
 
-function setSeedMovie(movieId, shouldRun = true) {
-  state.selectedMovieId = movieId ? Number(movieId) : null;
+function setSeedMovie(movieId, shouldRun = true, { resetFilters = true, announce = true } = {}) {
+  const nextId = movieId ? Number(movieId) : null;
+  state.selectedMovieId = nextId;
+
+  const searchInput = document.getElementById("movieSearchInput");
+  const clearBtn = document.getElementById("clearSearchBtn");
+  const seedMovieObj = nextId
+    ? state.movies.find((m) => Number(m.movieId) === nextId) || null
+    : null;
+
+  if (nextId !== null) {
+    if (seedMovieObj && searchInput) {
+      searchInput.value = seedMovieObj.title;
+      if (clearBtn) clearBtn.hidden = false;
+    }
+
+    if (resetFilters) {
+      const hadFilters = state.selectedGenres.length > 0 || state.eraPreference !== "auto";
+      state.selectedGenres = [];
+      state.eraPreference = "auto";
+      renderGenreChips();
+      syncEraSegmentUI();
+      updateActiveFiltersBadge();
+
+      if (announce && hadFilters && seedMovieObj) {
+        showToast(`Película base: ${seedMovieObj.title} · Filtros limpiados`);
+      }
+    }
+  } else {
+    if (searchInput) searchInput.value = "";
+    if (clearBtn) clearBtn.hidden = true;
+
+    if (resetFilters) {
+      const profile = getProfile();
+      const taste = getProfileTastePayload(profile, state.movies);
+      state.selectedGenres = taste.favorite_genres.filter((g) => state.genres.includes(g));
+      state.eraPreference = taste.era_preference || "modern_2000";
+      renderGenreChips();
+      syncEraSegmentUI();
+      updateActiveFiltersBadge();
+    }
+  }
+
   state.heroSlides = buildHeroSlides(state.movies, state.selectedMovieId);
   state.heroIndex = 0;
   renderCurrentHeroSlide(true);
@@ -803,7 +1092,14 @@ function renderQuickPicks(movies) {
   const bar = document.getElementById("quickPickBar");
   if (!bar || !movies.length) return;
 
-  const preferredTitles = ["Inception", "Interstellar", "The Matrix", "The Dark Knight", "Spirited Away", "Pulp Fiction"];
+  const preferredTitles = [
+    "Interstellar",
+    "Dune",
+    "Baby Driver",
+    "Inception",
+    "Oppenheimer",
+    "Spider-Man: Into the Spider-Verse",
+  ];
   const picked = [];
   preferredTitles.forEach((t) => {
     const match = movies.find((m) => m.title.toLowerCase() === t.toLowerCase());
@@ -844,6 +1140,7 @@ function renderGenreChips() {
         state.selectedGenres.push(g);
       }
       chip.classList.toggle("selected");
+      updateProfilePreferences({ favoriteGenres: state.selectedGenres });
       updateActiveFiltersBadge();
       clearTimeout(_genreDebounce);
       _genreDebounce = setTimeout(runRecommendations, 160);
@@ -919,6 +1216,9 @@ function initLiveSearch() {
     input.value = "";
     clearBtn.hidden = true;
     dropdown.hidden = true;
+    if (state.selectedMovieId !== null) {
+      setSeedMovie(null, true);
+    }
     input.focus();
   });
 
@@ -945,7 +1245,7 @@ function applyPersonalTaste(clearSeed = false) {
   renderGenreChips();
   updateActiveFiltersBadge();
   if (clearSeed) {
-    setSeedMovie(null, false);
+    setSeedMovie(null, false, { resetFilters: false, announce: false });
   }
   showToast(`Personalizando con tus gustos: ${affinityGenres.join(", ")}`);
   runRecommendations();
@@ -965,13 +1265,18 @@ async function initDiscover() {
     state.genres = genresResp.genres || [];
     state.movies = moviesResp.movies || [];
 
+    const profile = getProfile();
+    const profileGenres = (profile.favoriteGenres || []).filter((g) => state.genres.includes(g));
     const preferredDefaults = state.genres.includes("Science Fiction")
-      ? ["Science Fiction", "Thriller"]
-      : ["Sci-Fi", "Thriller"];
-    state.selectedGenres = preferredDefaults.filter((g) => state.genres.includes(g));
+      ? ["Science Fiction", "Action", "Thriller"]
+      : ["Sci-Fi", "Action", "Thriller"];
+    state.selectedGenres = profileGenres.length
+      ? profileGenres
+      : preferredDefaults.filter((g) => state.genres.includes(g));
     if (!state.selectedGenres.length && state.genres.length) {
       state.selectedGenres = state.genres.slice(0, 2);
     }
+    state.eraPreference = profile.eraPreference || "modern_2000";
 
     const totalCatalog = Number(moviesResp.total_catalog || state.movies.length);
     const countBadge = document.getElementById("catalogCountBadge");
@@ -979,9 +1284,16 @@ async function initDiscover() {
       countBadge.textContent = `${totalCatalog.toLocaleString()} títulos`;
     }
 
-    const defaultMovie =
-      state.movies.find((m) => Number(m.movieId) === 79132) || state.movies[0] || null;
-    state.selectedMovieId = defaultMovie ? Number(defaultMovie.movieId) : null;
+    if (profile.likes.length > 0) {
+      state.selectedMovieId = null;
+    } else {
+      const defaultMovie =
+        state.movies.find((m) => m.title.toLowerCase() === "interstellar") ||
+        state.movies.find((m) => m.title.toLowerCase() === "inception") ||
+        state.movies[0] ||
+        null;
+      state.selectedMovieId = defaultMovie ? Number(defaultMovie.movieId) : null;
+    }
 
     state.heroSlides = buildHeroSlides(state.movies, state.selectedMovieId);
     state.heroIndex = 0;
@@ -1212,6 +1524,10 @@ async function runRecommendations() {
     favorite_genres: state.selectedGenres,
     strategy: state.strategy,
     top_k: requestTopK,
+    era_preference: state.eraPreference || "modern_2000",
+    liked_movie_ids: [...(profile.likes || [])],
+    disliked_movie_ids: [...(profile.dislikes || [])],
+    exclude_movie_ids: state.hideWatched ? [...(profile.watched || [])] : [],
   };
 
   try {
@@ -1247,6 +1563,19 @@ async function runRecommendations() {
       } else {
         filteredBadge.hidden = true;
       }
+    }
+
+    if (state.selectedMovieId === null && items.length) {
+      const mergedPool = [...items];
+      state.movies.forEach((m) => {
+        if (!mergedPool.some((x) => Number(x.movieId) === Number(m.movieId))) {
+          mergedPool.push(m);
+        }
+      });
+      state.heroSlides = mergedPool.slice(0, 5);
+      state.heroIndex = 0;
+      renderCurrentHeroSlide(false);
+      renderHeroDots();
     }
 
     grid.innerHTML = "";
@@ -1394,6 +1723,20 @@ function initLibraryControls() {
       await switchToView("discover");
     }
   });
+
+  document.getElementById("btnOpenCreateProfile")?.addEventListener("click", openCreateProfileModal);
+  document.getElementById("btnOpenCompareProfiles")?.addEventListener("click", openCompareProfilesModal);
+
+  document.getElementById("btnDeleteProfile")?.addEventListener("click", async () => {
+    const active = getProfile();
+    if (active.isPrimary) return;
+    const removedName = active.name;
+    if (deleteProfile(active.id)) {
+      showToast(`Perfil eliminado: ${removedName}`);
+      await activateProfileById(getProfile().id);
+      renderLibraryView();
+    }
+  });
 }
 
 function renderLibraryView() {
@@ -1402,16 +1745,24 @@ function renderLibraryView() {
 
   const avatarLg = document.getElementById("profileAvatarLg");
   const nameInput = document.getElementById("profileNameInput");
-  if (avatarLg) avatarLg.textContent = getProfileInitials(profile.name);
+  const deleteBtn = document.getElementById("btnDeleteProfile");
+  if (avatarLg) {
+    avatarLg.textContent = getProfileInitials(profile.name);
+    avatarLg.style.background = profile.avatarColor || "#0a84ff";
+  }
   if (nameInput && document.activeElement !== nameInput) nameInput.value = profile.name;
+  if (deleteBtn) deleteBtn.hidden = Boolean(profile.isPrimary);
 
   const dnaWrap = document.getElementById("tasteDnaPills");
   if (dnaWrap) {
-    const dna = getTopAffinityGenres(state.movies, 4);
+    const dna = getTopAffinityGenres(state.movies, 4, profile);
+    const eraBadge = `<span class="badge badge-emerald">${escapeHtml(ERA_LABELS[profile.eraPreference] || "Modernas (2000+)")}</span>`;
     dnaWrap.innerHTML = dna.length
       ? `<span class="form-label" style="margin-right:2px;">ADN Cinematográfico:</span>` +
-        dna.map((g) => `<span class="badge badge-blue">${escapeHtml(g)}</span>`).join("")
-      : `<span class="card-subtitle">Marca películas con Me gusta o Mi Lista para descubrir tu ADN cinematográfico.</span>`;
+        dna.map((g) => `<span class="badge badge-blue">${escapeHtml(g)}</span>`).join("") +
+        eraBadge
+      : `<span class="card-subtitle">Marca películas con Me gusta o Mi Lista para descubrir tu ADN cinematográfico.</span>` +
+        eraBadge;
   }
 
   const kpisEl = document.getElementById("libraryKpis");
@@ -1660,13 +2011,26 @@ function initModal() {
     if (e.target === backdrop) backdrop.classList.remove("open");
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") backdrop?.classList.remove("open");
+    if (e.key === "Escape") {
+      backdrop?.classList.remove("open");
+      document.getElementById("createProfileModal")?.classList.remove("open");
+      document.getElementById("compareProfilesModal")?.classList.remove("open");
+    }
   });
 
   document.getElementById("modalBtnWatchlist")?.addEventListener("click", (e) => handleMovieAction("watchlist", state.modalMovie, e.currentTarget));
   document.getElementById("modalBtnWatched")?.addEventListener("click", (e) => handleMovieAction("watched", state.modalMovie, e.currentTarget));
   document.getElementById("modalBtnLike")?.addEventListener("click", (e) => handleMovieAction("like", state.modalMovie, e.currentTarget));
   document.getElementById("modalBtnDislike")?.addEventListener("click", (e) => handleMovieAction("dislike", state.modalMovie, e.currentTarget));
+  document.getElementById("modalBtnTranslate")?.addEventListener("click", () => {
+    toggleSynopsisTranslation(
+      document.getElementById("modalBtnTranslate"),
+      document.getElementById("modalSynopsis"),
+      state.modalMovie,
+      "modal",
+      () => state.modalMovie
+    );
+  });
 
   document.getElementById("btnUseAsSeed")?.addEventListener("click", async () => {
     if (!state.modalMovie) return;
@@ -1690,8 +2054,14 @@ function openMovieModal(movie) {
   document.getElementById("modalGenres").innerHTML = (movie.genres || [])
     .map((g) => `<span class="badge badge-blue">${escapeHtml(g)}</span>`)
     .join(" ");
-  document.getElementById("modalSynopsis").textContent =
-    movie.synopsis || "Sinopsis disponible al conectar metadatos externos o enriquecer el catálogo.";
+  _translatedViewState.modal = false;
+  syncTranslateButton(
+    document.getElementById("modalBtnTranslate"),
+    document.getElementById("modalSynopsis"),
+    movie,
+    "modal",
+    "Sinopsis disponible al conectar metadatos externos o enriquecer el catálogo."
+  );
   document.getElementById("modalReason").textContent =
     movie.reason || "Recomendación calculada por proximidad vectorial y afinidad histórica.";
   document.getElementById("modalMetrics").innerHTML = `
@@ -2012,10 +2382,413 @@ async function runMLPredictor() {
   }
 }
 
+/* ---------- Modal: Asistente Crear Nuevo Usuario ---------- */
+const _wizardState = {
+  color: AVATAR_COLORS[2],
+  genres: ["Comedy", "Drama"],
+  era: "modern_2000",
+  selectedMovies: new Map(),
+  searchQuery: "",
+};
+
+function renderWizardColorPicker() {
+  const row = document.getElementById("wizardColorPicker");
+  const preview = document.getElementById("wizardAvatarPreview");
+  const nameInput = document.getElementById("newProfileNameInput");
+  if (preview) {
+    preview.style.background = _wizardState.color;
+    preview.textContent = getProfileInitials(nameInput?.value || "PR");
+  }
+  if (!row) return;
+  row.innerHTML = "";
+  AVATAR_COLORS.forEach((col) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `avatar-swatch ${col === _wizardState.color ? "active" : ""}`;
+    btn.style.background = col;
+    btn.setAttribute("aria-label", `Color ${col}`);
+    btn.addEventListener("click", () => {
+      _wizardState.color = col;
+      renderWizardColorPicker();
+    });
+    row.appendChild(btn);
+  });
+}
+
+function renderWizardGenres() {
+  const grid = document.getElementById("wizardGenreGrid");
+  if (!grid) return;
+  const preferredOrder = [
+    "Action",
+    "Science Fiction",
+    "Thriller",
+    "Drama",
+    "Comedy",
+    "Adventure",
+    "Animation",
+    "Crime",
+    "Mystery",
+    "Horror",
+    "Romance",
+    "Fantasy",
+    "Family",
+    "Music",
+  ];
+  const genrePool = preferredOrder.filter((g) => !state.genres.length || state.genres.includes(g));
+  const finalGenres = genrePool.length ? genrePool : state.genres.slice(0, 14);
+
+  grid.innerHTML = "";
+  finalGenres.forEach((g) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = `genre-chip ${_wizardState.genres.includes(g) ? "selected" : ""}`;
+    chip.textContent = g;
+    chip.addEventListener("click", () => {
+      if (_wizardState.genres.includes(g)) {
+        _wizardState.genres = _wizardState.genres.filter((x) => x !== g);
+      } else {
+        _wizardState.genres.push(g);
+      }
+      chip.classList.toggle("selected");
+      refreshWizardMovieOptions();
+    });
+    grid.appendChild(chip);
+  });
+}
+
+function updateWizardPickedBadge() {
+  const badge = document.getElementById("wizardPickedCount");
+  if (badge) {
+    const n = _wizardState.selectedMovies.size;
+    badge.textContent = `${n} ${n === 1 ? "seleccionada" : "seleccionadas"}`;
+  }
+}
+
+async function refreshWizardMovieOptions() {
+  const grid = document.getElementById("wizardMovieGrid");
+  if (!grid) return;
+
+  try {
+    let candidates = [];
+    if (_wizardState.searchQuery.trim()) {
+      const resp = await ApiClient.getMovies(_wizardState.searchQuery.trim(), "", 8);
+      candidates = resp.movies || [];
+    } else if (_wizardState.genres.length) {
+      const topGenre = _wizardState.genres[0];
+      const sortMode = _wizardState.era === "classics" ? "rating_desc" : "popular_desc";
+      const resp = await ApiClient.getCatalog({
+        genre: topGenre,
+        sort: sortMode,
+        page: 1,
+        pageSize: 12,
+      });
+      candidates = (resp.movies || [])
+        .filter((m) => (_wizardState.era === "classics" ? m.year < 2005 : m.year >= 2000))
+        .slice(0, 8);
+      if (candidates.length < 4) {
+        candidates = (resp.movies || []).slice(0, 8);
+      }
+    } else {
+      candidates = state.movies.slice(0, 8);
+    }
+
+    grid.innerHTML = "";
+    if (!candidates.length) {
+      grid.innerHTML = `<div class="card-subtitle" style="grid-column:1/-1;">No se encontraron títulos con esa búsqueda.</div>`;
+      return;
+    }
+
+    candidates.slice(0, 8).forEach((m) => {
+      const id = Number(m.movieId);
+      const isSelected = _wizardState.selectedMovies.has(id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `wizard-pick-card ${isSelected ? "selected" : ""}`;
+      btn.innerHTML = `
+        <img src="${generateFallbackPoster(m)}" alt="${escapeHtml(m.title)}" loading="lazy" />
+        <span class="wizard-pick-check">✓</span>
+        <div class="wizard-pick-caption">
+          <div>${escapeHtml(m.title)}</div>
+          <div class="wizard-pick-sub">${m.year} · ★ ${Number(m.avg_rating).toFixed(1)}</div>
+        </div>
+      `;
+      bindMoviePoster(btn.querySelector("img"), m);
+      btn.addEventListener("click", () => {
+        if (_wizardState.selectedMovies.has(id)) {
+          _wizardState.selectedMovies.delete(id);
+        } else {
+          _wizardState.selectedMovies.set(id, m);
+        }
+        btn.classList.toggle("selected");
+        updateWizardPickedBadge();
+      });
+      grid.appendChild(btn);
+    });
+  } catch {
+    grid.innerHTML = `<div class="card-subtitle" style="grid-column:1/-1;">No se pudieron cargar películas de ejemplo.</div>`;
+  }
+}
+
+function openCreateProfileModal() {
+  const modal = document.getElementById("createProfileModal");
+  if (!modal) return;
+
+  _wizardState.color = AVATAR_COLORS[listProfiles().length % AVATAR_COLORS.length];
+  _wizardState.genres = ["Action", "Comedy"].filter((g) => !state.genres.length || state.genres.includes(g));
+  _wizardState.era = "modern_2000";
+  _wizardState.selectedMovies.clear();
+  _wizardState.searchQuery = "";
+
+  const nameInput = document.getElementById("newProfileNameInput");
+  const movieSearch = document.getElementById("wizardMovieSearchInput");
+  if (nameInput) nameInput.value = "";
+  if (movieSearch) movieSearch.value = "";
+
+  document.querySelectorAll("#wizardEraSegment .seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.era === _wizardState.era);
+  });
+
+  renderWizardColorPicker();
+  renderWizardGenres();
+  updateWizardPickedBadge();
+  modal.classList.add("open");
+  refreshWizardMovieOptions();
+  setTimeout(() => nameInput?.focus(), 60);
+}
+
+function initCreateProfileModal() {
+  const modal = document.getElementById("createProfileModal");
+  if (!modal) return;
+
+  const closeModal = () => modal.classList.remove("open");
+  document.getElementById("closeCreateProfileBtn")?.addEventListener("click", closeModal);
+  document.getElementById("cancelCreateProfileBtn")?.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.getElementById("newProfileNameInput")?.addEventListener("input", (e) => {
+    const preview = document.getElementById("wizardAvatarPreview");
+    if (preview) preview.textContent = getProfileInitials(e.target.value || "PR");
+  });
+
+  document.querySelectorAll("#wizardEraSegment .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      _wizardState.era = btn.dataset.era || "modern_2000";
+      document.querySelectorAll("#wizardEraSegment .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      refreshWizardMovieOptions();
+    });
+  });
+
+  let wizTimer = null;
+  document.getElementById("wizardMovieSearchInput")?.addEventListener("input", (e) => {
+    clearTimeout(wizTimer);
+    wizTimer = setTimeout(() => {
+      _wizardState.searchQuery = e.target.value;
+      refreshWizardMovieOptions();
+    }, 220);
+  });
+
+  document.getElementById("createProfileForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const rawName = document.getElementById("newProfileNameInput")?.value?.trim();
+    if (!rawName) {
+      showToast("Escribe un nombre para el nuevo perfil");
+      return;
+    }
+
+    const created = createProfile({
+      name: rawName,
+      avatarColor: _wizardState.color,
+      favoriteGenres: _wizardState.genres,
+      eraPreference: _wizardState.era,
+      seedMovies: Array.from(_wizardState.selectedMovies.values()),
+    });
+
+    closeModal();
+    await switchToView("discover");
+    await activateProfileById(created.id);
+    showToast(`Perfil '${created.name}' creado · Recomendaciones personalizadas listas`);
+  });
+}
+
+/* ---------- Modal: Comparador de Perfiles en Vivo ---------- */
+async function renderProfilesComparison() {
+  const bodyEl = document.getElementById("compareProfilesBody");
+  const bannerEl = document.getElementById("compareProfilesBanner");
+  const selectA = document.getElementById("compareProfileSelectA");
+  const selectB = document.getElementById("compareProfileSelectB");
+  if (!bodyEl || !bannerEl || !selectA || !selectB) return;
+
+  const profiles = listProfiles();
+  if (profiles.length < 2) {
+    bannerEl.hidden = true;
+    bodyEl.innerHTML = `
+      <div class="compare-profile-empty">
+        <h3 class="card-title">Solo hay 1 perfil registrado (${escapeHtml(profiles[0]?.name || "Daniels")})</h3>
+        <p class="card-subtitle">Crea un segundo usuario en vivo (por ejemplo, el perfil de tu maestro) para contrastar las recomendaciones en tiempo real.</p>
+        <button id="emptyCreateSecondProfileBtn" type="button" class="btn-primary">+ Crear perfil del maestro ahora</button>
+      </div>
+    `;
+    document.getElementById("emptyCreateSecondProfileBtn")?.addEventListener("click", () => {
+      document.getElementById("compareProfilesModal")?.classList.remove("open");
+      openCreateProfileModal();
+    });
+    return;
+  }
+
+  const profileA = getProfileById(selectA.value) || profiles[0];
+  const profileB = getProfileById(selectB.value) || profiles[profiles.length - 1];
+  const tasteA = getProfileTastePayload(profileA, state.movies);
+  const tasteB = getProfileTastePayload(profileB, state.movies);
+
+  bodyEl.innerHTML = `<div class="card-subtitle" style="grid-column:1/-1;text-align:center;padding:1.5rem;">Calculando recomendaciones personalizadas para ${escapeHtml(profileA.name)} y ${escapeHtml(profileB.name)}...</div>`;
+
+  try {
+    const [resA, resB] = await Promise.all([
+      ApiClient.getRecommendations({
+        movie_id: null,
+        favorite_genres: tasteA.favorite_genres,
+        era_preference: tasteA.era_preference,
+        liked_movie_ids: tasteA.liked_movie_ids,
+        disliked_movie_ids: tasteA.disliked_movie_ids,
+        strategy: "knn_cosine",
+        top_k: 6,
+      }),
+      ApiClient.getRecommendations({
+        movie_id: null,
+        favorite_genres: tasteB.favorite_genres,
+        era_preference: tasteB.era_preference,
+        liked_movie_ids: tasteB.liked_movie_ids,
+        disliked_movie_ids: tasteB.disliked_movie_ids,
+        strategy: "knn_cosine",
+        top_k: 6,
+      }),
+    ]);
+
+    const recsA = resA.recommendations || [];
+    const recsB = resB.recommendations || [];
+    const idsA = new Set(recsA.map((m) => Number(m.movieId)));
+    const uniqueInB = recsB.filter((m) => !idsA.has(Number(m.movieId))).length;
+    const diffPct = recsB.length ? Math.round((uniqueInB / recsB.length) * 100) : 0;
+
+    bannerEl.innerHTML = `
+      <div>
+        <strong>Comparación en vivo:</strong> ${escapeHtml(profileA.name)} vs. ${escapeHtml(profileB.name)}
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <span class="badge badge-emerald">${uniqueInB} de ${recsB.length} títulos distintos (${diffPct}% personalización diferencial)</span>
+      </div>
+    `;
+    bannerEl.hidden = false;
+
+    const buildCol = (prof, taste, recs) => {
+      const col = document.createElement("div");
+      col.className = "compare-profile-col";
+      const dnaGenres = getTopAffinityGenres(state.movies, 4, prof);
+      const likedMovies = getLibraryMovies("likes", state.movies, prof).slice(0, 3);
+      const eraTxt = ERA_LABELS[taste.era_preference] || "Modernas";
+
+      col.innerHTML = `
+        <div class="compare-profile-head">
+          <div class="compare-profile-id">
+            <span class="profile-avatar-sm" style="background:${escapeHtml(prof.avatarColor || "#0a84ff")};">${escapeHtml(getProfileInitials(prof.name))}</span>
+            <div>
+              <strong>${escapeHtml(prof.name)}</strong>
+              <div class="card-subtitle">${escapeHtml(eraTxt)} · ${prof.likes.length} Me gusta</div>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary btn-activate-prof">Activar perfil</button>
+        </div>
+        <div class="compare-profile-dna">
+          ${dnaGenres.map((g) => `<span class="badge badge-blue">${escapeHtml(g)}</span>`).join("")}
+          ${likedMovies.map((m) => `<span class="badge badge-amber">👍 ${escapeHtml(m.title)}</span>`).join("")}
+        </div>
+        <div class="compare-list"></div>
+      `;
+
+      col.querySelector(".btn-activate-prof")?.addEventListener("click", async () => {
+        document.getElementById("compareProfilesModal")?.classList.remove("open");
+        await switchToView("discover");
+        await activateProfileById(prof.id);
+      });
+
+      const listEl = col.querySelector(".compare-list");
+      recs.forEach((m, idx) => {
+        const row = document.createElement("div");
+        row.className = "compare-row";
+        const matchPct = Math.round((m.similarity_score || 0.8) * 100);
+        row.innerHTML = `
+          <span class="compare-rank">#${idx + 1}</span>
+          <img class="compare-thumb" src="${generateFallbackPoster(m)}" alt="${escapeHtml(m.title)}" />
+          <div class="compare-info">
+            <div class="compare-title">${escapeHtml(m.title)}</div>
+            <div class="compare-sub">${m.year} · ★ ${Number(m.avg_rating).toFixed(2)} · ${escapeHtml((m.genres || []).slice(0, 2).join(", "))}</div>
+          </div>
+          <span class="badge badge-emerald">${matchPct}%</span>
+        `;
+        bindMoviePoster(row.querySelector("img"), m);
+        row.addEventListener("click", () => {
+          document.getElementById("compareProfilesModal")?.classList.remove("open");
+          openMovieModal(m);
+        });
+        listEl.appendChild(row);
+      });
+
+      return col;
+    };
+
+    bodyEl.innerHTML = "";
+    bodyEl.appendChild(buildCol(profileA, tasteA, recsA));
+    bodyEl.appendChild(buildCol(profileB, tasteB, recsB));
+  } catch (err) {
+    bodyEl.innerHTML = `<div class="card-subtitle" style="grid-column:1/-1;color:var(--accent-rose);">Error comparando perfiles: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function openCompareProfilesModal() {
+  const modal = document.getElementById("compareProfilesModal");
+  const selectA = document.getElementById("compareProfileSelectA");
+  const selectB = document.getElementById("compareProfileSelectB");
+  if (!modal || !selectA || !selectB) return;
+
+  const profiles = listProfiles();
+  const optsHtml = profiles
+    .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`)
+    .join("");
+  selectA.innerHTML = optsHtml;
+  selectB.innerHTML = optsHtml;
+
+  if (profiles.length >= 2) {
+    selectA.value = profiles[0].id;
+    const activeId = getProfile().id;
+    const second = activeId !== profiles[0].id ? activeId : profiles[profiles.length - 1].id;
+    selectB.value = second;
+  }
+
+  modal.classList.add("open");
+  renderProfilesComparison();
+}
+
+function initCompareProfilesModal() {
+  const modal = document.getElementById("compareProfilesModal");
+  if (!modal) return;
+  const closeModal = () => modal.classList.remove("open");
+
+  document.getElementById("closeCompareProfilesBtn")?.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.getElementById("compareProfileSelectA")?.addEventListener("change", renderProfilesComparison);
+  document.getElementById("compareProfileSelectB")?.addEventListener("change", renderProfilesComparison);
+}
+
 /* ---------- Bootstrap ---------- */
 document.addEventListener("DOMContentLoaded", async () => {
   initTheme();
   initTabs();
   initModal();
+  initCreateProfileModal();
+  initCompareProfilesModal();
   await initDiscover();
 });
