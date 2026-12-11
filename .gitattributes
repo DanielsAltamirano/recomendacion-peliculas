@@ -1,7 +1,7 @@
 # Conservar las huellas de los archivos generados al hacer checkout en Windows.
 /data/processed/*.csv text eol=lf
 /data/processed/*.json text eol=lf
-/reports/etl/*.json text eol=lf
+/reports/etl/** text eol=lf
 /reports/eda/** text eol=lf
 /reports/eda/figuras/*.png binary
 /notebooks/exploratory_analysis.ipynb text eol=lf
@@ -16,3 +16,17 @@
 /backend/probabilistic_statistics.py text eol=lf
 /backend/probabilistic_reporting.py text eol=lf
 /notebooks/probabilistic_analysis.ipynb text eol=lf
+/README.md text eol=lf
+/.gitignore text eol=lf
+/.gitattributes text eol=lf
+/.github/workflows/*.yml text eol=lf
+/config/*.json text eol=lf
+/backend/*.py text eol=lf
+/scripts/*.py text eol=lf
+/tests/** text eol=lf
+/examples/** text eol=lf
+/docs/** text eol=lf
+/docs/sources/MovieLens_README_2016_copia_historica.txt -text
+/data/sources.lock.json text eol=lf
+/data/provenance/*.json text eol=lf
+/reports/data_validation.* text eol=lf

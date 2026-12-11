@@ -1,5 +1,9 @@
 # Preparación y análisis de datos
 
+Para el uso cotidiano del equipo, consultar la [guía de instalación y ejecución](team_quickstart.md). Después de instalar las dependencias, `scripts/proyecto.py comprobar` valida los artefactos y `scripts/proyecto.py demo` consulta el modelo existente. Ambos funcionan desde cualquier directorio y no requieren originales ni red.
+
+El comando `scripts/proyecto.py reproducir` ejecuta la adquisición, auditoría, ETL, EDA y entrenamiento en orden. `--sin-descarga` exige los originales verificados ya presentes. Las instrucciones detalladas siguientes permiten ejecutar cada etapa por separado.
+
 Entorno recomendado: Python 3.12 de 64 bits. Desde la raíz del repositorio:
 
 ```powershell

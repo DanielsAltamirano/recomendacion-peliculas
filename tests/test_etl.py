@@ -27,10 +27,10 @@ from backend.ratings_etl import clean_interactions
 
 
 def raw_fixture() -> dict:
-    """Un registro real; las pruebas modifican siempre copias independientes."""
-    with (ROOT / "data/raw/movies_metadata.csv").open(encoding="utf-8", newline="") as stream:
-        reader = csv.DictReader(stream)
-        result = next(reader)
+    """Registro real versionado; las pruebas modifican copias independientes."""
+    result = json.loads((ROOT / "tests/fixtures/movie_record.json").read_text(encoding="utf-8"))
+    if list(result) != RAW_COLUMNS:
+        raise ValueError("La fixture debe conservar las 24 columnas originales en su orden")
     result.update({"_source_records": [2], "_repair": None})
     return result
 
@@ -175,9 +175,17 @@ class MovieCleaningContracts(unittest.TestCase):
 
 
 class StructuralRepairContracts(unittest.TestCase):
+    @unittest.skipUnless(
+        (ROOT / "data/raw/movies_metadata.csv").is_file(),
+        "Requiere el CSV original; recuperar con scripts/adquirir_datos.py y ejecutar pruebas completas.",
+    )
     def test_exact_source_repairs_three_movies_and_preserves_raw_bytes(self):
         path = ROOT / "data/raw/movies_metadata.csv"
         before = hashlib.sha256(path.read_bytes()).hexdigest()
+        with path.open(encoding="utf-8", newline="") as stream:
+            first_record = next(csv.DictReader(stream))
+        fixture = raw_fixture()
+        self.assertEqual(first_record, {key: fixture[key] for key in RAW_COLUMNS})
         parsed = parse_movies_source(path)
         self.assertEqual(parsed.counts["csv_records"], 45466)
         self.assertEqual(parsed.counts["logical_rows_after_repair"], 45463)

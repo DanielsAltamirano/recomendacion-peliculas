@@ -280,7 +280,7 @@ def analyze(movies: pd.DataFrame, ratings: pd.DataFrame, links: pd.DataFrame) ->
                    "nota_movielens_media": "media de valoraciones individuales; usuarios activos aportan más filas",
                    "porcentajes_genero": "denominador: catálogo completo; pertenencias múltiples, no suman 100%",
                    "top10_concentracion": "ceil(10% × películas con ratings), orden por número de ratings y TMDB id",
-                   "umbral_modelado": "pendiente; la tabla de sensibilidad no filtra los datos"}
+                   "umbral_modelado": "se define por separado en la configuración del modelo; este EDA no filtra el catálogo"}
     })
     tables = {"faltantes_catalogo": missing, "descriptivos_catalogo": pd.DataFrame([{"campo": c, **v} for c, v in descriptives.items()]),
               "generos": genre_stats, "idiomas": languages, "estrenos_por_anio": release_year,
@@ -414,7 +414,7 @@ def make_figures(movies: pd.DataFrame, ratings: pd.DataFrame, metrics: dict, tab
     axes[1].legend(frameon=False)
     for ax in axes:
         ax.set(xticks=x, xticklabels=s["minimo_votos_tmdb"], xlabel="Mínimo hipotético de votos TMDB")
-    save(fig, "09_sensibilidad_votos", "Comparación exploratoria. Ningún umbral se ha aplicado al catálogo ni elegido todavía para el modelo.")
+    save(fig, "09_sensibilidad_votos", "Este EDA conserva el catálogo completo. Los criterios del modelo se definen por separado en su configuración.")
 
 
 def markdown_table(rows, headers):
@@ -500,14 +500,14 @@ def report_text(m: dict, tables: dict) -> str:
         markdown_table([(s['minimo_votos_tmdb'], f"{s['peliculas']:,}", f"{s['porcentaje_catalogo']:.2f}%", fmt(s['media_tmdb'])) for s in m['sensibilidad_votos']],
                         ["Mínimo hipotético de votos", "Películas", "% catálogo", "Media TMDB"]), "",
         f"Exigir 50 votos conservaría **{s50['peliculas']:,} películas ({s50['porcentaje_catalogo']:.2f}%)**. "
-        "Ese costo de cobertura deberá compararse con la estabilidad del objetivo en la modelado probabilístico. La tabla no implementa un filtro ni establece un umbral definitivo.", "",
+        "La tabla describe el costo de cobertura sin filtrar el catálogo. El módulo probabilístico define aparte sus criterios de votos, fecha y objetivo; por eso su cohorte puede ser menor que el conteo de esta tabla.", "",
         "![Sensibilidad de votos](figuras/09_sensibilidad_votos.png)", "",
         "## 7. Decisiones que orienta este EDA", "",
         "- Conservar un camino basado en contenido o un respaldo para las películas sin interacciones; los algoritmos colaborativos no tendrán historial para todo el catálogo.",
         "- Mantener separados los agregados TMDB y los ratings individuales MovieLens, con sus escalas, muestras y claves.",
         "- Evaluar el sesgo hacia títulos muy valorados y reportar cobertura junto a la calidad de las recomendaciones.",
         "- Evitar depender inicialmente de presupuesto e ingresos sin justificar la pérdida de cobertura y el tratamiento de los faltantes.",
-        "- Elegir en la modelado probabilístico el objetivo probabilístico, los umbrales y las variables, con criterios previos a evaluar el conjunto de prueba.",
+        "- Consultar la configuración y metodología del modelo probabilístico para conocer su objetivo, umbrales y variables, fijados antes de evaluar el conjunto de prueba.",
         "- Revisar fuga temporal: popularidad, votos y promedio TMDB pertenecen a un snapshot posterior a los ratings. No son automáticamente predictores históricos disponibles en la fecha de cada valoración.", "",
         "**Pendiente:** distribuciones probabilísticas, pruebas de hipótesis, probabilidades condicionales, Naive Bayes, particiones y evaluación de modelos. "
         "Tampoco se implementa aquí el recomendador de Juan Manuel ni el frontend o FastAPI de Daniels.", "",

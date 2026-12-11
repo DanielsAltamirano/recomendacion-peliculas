@@ -781,6 +781,6 @@
     "nota_movielens_media": "media de valoraciones individuales; usuarios activos aportan más filas",
     "porcentajes_genero": "denominador: catálogo completo; pertenencias múltiples, no suman 100%",
     "top10_concentracion": "ceil(10% × películas con ratings), orden por número de ratings y TMDB id",
-    "umbral_modelado": "pendiente; la tabla de sensibilidad no filtra los datos"
+    "umbral_modelado": "se define por separado en la configuración del modelo; este EDA no filtra el catálogo"
   }
 }

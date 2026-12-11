@@ -309,7 +309,7 @@ def audit_join(movies: list[dict], links: list[dict], ratings: list[dict]) -> di
 def render_markdown(report: dict) -> str:
     files, m, r, link = report["files"], report["movies"], report["ratings"], report["join"]
     lines = ["# Informe de validación de datos", "",
-             "**Resultado: fuente adquirida y apta para iniciar ETL; limpieza pendiente.**", "",
+             "**Resultado: fuente verificada para el ETL. Esta auditoría no ejecuta la limpieza.**", "",
              f"Auditoría: `{report['generated_at_utc']}`. Fuente: The Movies Dataset, Kaggle, versión 7.", "",
              "## Fuente elegida y motivo", "",
              "Se eligió [The Movies Dataset de Rounak Banik](https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset), "
@@ -386,7 +386,7 @@ def render_markdown(report: dict) -> str:
     lines += ["", f"Una unión directa antes de resolver los IDs repetidos agregaría "
               f"**{link['extra_rating_rows_a_naive_join_would_create']:,} filas artificiales** a las calificaciones enlazadas. "
               "La ETL debe resolver esos duplicados y validar la cardinalidad de la unión.", "",
-              "## 5. Decisiones para la modelado posterior", "",
+              "## 5. Decisiones para el modelado posterior", "",
               "1. Mantener los originales inalterados y generar nuevos archivos en `data/processed/`.",
               "2. Revisar y poner en cuarentena los registros desplazados o con identificadores inválidos; registrar razones.",
               "3. Resolver duplicados por ID con una regla determinista y trazable, nunca solo por título.",
@@ -448,8 +448,8 @@ def main() -> int:
             raise ValueError("Los originales cambiaron durante la auditoria; resultado no valido")
         report["raw_unchanged"] = True
         output.mkdir(parents=True, exist_ok=True)
-        (output / "data_validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output / "data_validation.md").write_text(render_markdown(report), encoding="utf-8")
+        (output / "data_validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        (output / "data_validation.md").write_text(render_markdown(report), encoding="utf-8", newline="\n")
         print("Originales verificados y auditados.")
         for name, info in files.items():
             print(f"  {name}: {info['rows']:,} registros, {info['columns']} columnas")

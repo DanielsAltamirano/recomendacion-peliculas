@@ -10,3 +10,20 @@ __pycache__/
 !.env.example
 # Original datasets: local, recoverable via scripts/adquirir_datos.py
 /data/raw/*.csv
+
+# Archivos temporales de desarrollo
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
+/.probabilistic_tmp_*/
+/pelis-etl-stage-*/
+
+# Distribuciones y respaldos locales; no forman parte del código compartido
+/Actualizaciones/
+/Respaldos/
+/Actualizacion_*/
+/Actualizacion_*.zip
+/aplicar_actualizacion.py

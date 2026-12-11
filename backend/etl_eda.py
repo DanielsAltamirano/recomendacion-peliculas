@@ -390,7 +390,7 @@ def read_simple_csv(path: Path, expected_columns: list[str]) -> pd.DataFrame:
 
 def write_json(path: Path, value) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def etl_report(audit: dict) -> str:
@@ -508,7 +508,7 @@ def run_etl(root: Path = ROOT) -> dict:
         write_json(stage / "reports/etl/repairs_movies.json", parsed.repairs)
         write_json(stage / "reports/etl/rejected_raw_movies.json", parsed.rejected)
         write_json(stage / "reports/etl/etl_audit.json", audit)
-        (stage / "reports/etl/etl_report.md").write_text(etl_report(audit), encoding="utf-8")
+        (stage / "reports/etl/etl_report.md").write_text(etl_report(audit), encoding="utf-8", newline="\n")
         reloaded = load_clean_movies(stage)
         pd.testing.assert_frame_equal(movies, reloaded)
         outputs = {}

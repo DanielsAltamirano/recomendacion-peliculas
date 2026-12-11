@@ -23,7 +23,7 @@ response = to_api_records(movies, limit=20)
 
 `load_clean_movies` declara los tipos y valida el contrato. Los campos de listas siguen como JSON serializado en el DataFrame. `to_api_records` los convierte a arrays nativos y convierte los valores ausentes a `None`, serializable como `null`; nunca devuelve `NaN` ni `Infinity`.
 
-Daniels puede conectar `response` a su endpoint. El helper incluye columnas de diagnóstico; la API puede seleccionar las columnas de presentación que necesite:
+El backend puede conectar `response` a su endpoint. El helper incluye columnas de diagnóstico; la API puede seleccionar las columnas de presentación que necesite:
 
 ```python
 public_fields = [
@@ -67,11 +67,11 @@ ratings_with_titles = ratings.merge(
 )
 ```
 
-## Reglas de modelado todavía pendientes
+## Reglas pendientes para los modelos de recomendación
 
 El catálogo completo contiene 45,433 películas, mientras que 9,025 tienen calificaciones en la muestra enlazada. El conjunto de candidatos para evaluación debe quedar definido y mantener esa distinción. La ausencia de una valoración no demuestra desagrado del usuario.
 
-Antes de ajustar modelos, definir particiones, películas vistas, relevancia Top-K y manejo de usuarios nuevos. Los agregados que utilicen ratings, las imputaciones estadísticas y el escalado se deben aprender sobre el conjunto de entrenamiento correspondiente. La calidad de un modelo no se ha evaluado todavía.
+Antes de ajustar modelos de recomendación, definir particiones, películas vistas, relevancia Top-K y manejo de usuarios nuevos. Los agregados que utilicen ratings, las imputaciones estadísticas y el escalado se deben aprender sobre el conjunto de entrenamiento correspondiente. La calidad de los modelos de recomendación todavía debe evaluarse. El modelo probabilístico de calificación sí cuenta con una evaluación reservada, documentada en [su metodología](probabilistic_model.md); su objetivo es distinto del ranking personalizado.
 
 Si se define la clase a partir de `vote_average`, esa variable y derivados equivalentes del objetivo deben excluirse de las entradas. `quality_flags`, `source_records` y otros diagnósticos tampoco se añaden automáticamente como predictores. Los valores de popularidad y votos son contemporáneos a una captura histórica y no acreditan predicción antes del estreno.
 

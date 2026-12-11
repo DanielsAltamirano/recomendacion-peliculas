@@ -1,8 +1,8 @@
 # Informe de validación de datos
 
-**Resultado: fuente adquirida y apta para iniciar ETL; limpieza pendiente.**
+**Resultado: fuente verificada para el ETL. Esta auditoría no ejecuta la limpieza.**
 
-Auditoría: `2026-12-11T04:09:11.465755+00:00`. Fuente: The Movies Dataset, Kaggle, versión 7.
+Auditoría: `2026-12-11T11:57:47.714449+00:00`. Fuente: The Movies Dataset, Kaggle, versión 7.
 
 ## Fuente elegida y motivo
 
@@ -93,7 +93,7 @@ Se pueden vincular por identificador **99,810 de 100,004 calificaciones (99.81%)
 
 Una unión directa antes de resolver los IDs repetidos agregaría **40 filas artificiales** a las calificaciones enlazadas. La ETL debe resolver esos duplicados y validar la cardinalidad de la unión.
 
-## 5. Decisiones para la modelado posterior
+## 5. Decisiones para el modelado posterior
 
 1. Mantener los originales inalterados y generar nuevos archivos en `data/processed/`.
 2. Revisar y poner en cuarentena los registros desplazados o con identificadores inválidos; registrar razones.
