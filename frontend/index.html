@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cine Plus — Descubrimiento Cinematográfico &amp; Analítica ML</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230a84ff'/%3E%3Cstop offset='100%25' stop-color='%235e5ce6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M26 21l20 11-20 11V21z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Navegación Frosted Glass estilo Apple + Google TV -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#discover" class="brand" id="brandHomeLink">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M7.5 5.8C7.5 4.98 8.39 4.47 9.1 4.89L19.4 11.09C20.09 11.5 20.09 12.5 19.4 12.91L9.1 19.11C8.39 19.53 7.5 19.02 7.5 18.2V5.8Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Cine Plus</span>
+          <span class="brand-tag">Cinema Intelligence</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Secciones de Cine Plus">
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
+        <button class="nav-tab active" data-view="discover" role="tab" aria-selected="true">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <path d="M10 9l5 3-5 3V9z"/>
+          </svg>
+          <span class="tab-label-desktop">Para ti</span>
+          <span class="tab-label-mobile">Para ti</span>
+        </button>
+        <button class="nav-tab" data-view="library" role="tab" aria-selected="false">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 4h12a1 1 0 011 1v15l-7-4-7 4V5a1 1 0 011-1z"/>
+          </svg>
+          <span class="tab-label-desktop">Mi Biblioteca</span>
+          <span class="tab-label-mobile">Lista</span>
+          <span id="libraryTabBadge" class="tab-count-pill" hidden>0</span>
+        </button>
+        <button class="nav-tab" data-view="probabilistic" role="tab" aria-selected="false">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18c3 0 4.5-11 9-11s6 11 9 11"/>
+            <path d="M12 4v15"/>
+          </svg>
+          <span class="tab-label-desktop">Probabilístico</span>
+          <span class="tab-label-mobile">Prob.</span>
+        </button>
+        <button class="nav-tab" data-view="ml" role="tab" aria-selected="false">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="13" width="4" height="7" rx="1"/>
+            <rect x="10" y="8" width="4" height="12" rx="1"/>
+            <rect x="16" y="4" width="4" height="16" rx="1"/>
+          </svg>
+          <span class="tab-label-desktop">Predictivo ML</span>
+          <span class="tab-label-mobile">ML</span>
+        </button>
+        <button class="nav-tab" data-view="governance" role="tab" aria-selected="false">
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3.2v5.3c0 4.6-2.98 8.7-7 9.5-4.02-.8-7-4.9-7-9.5V6.2L12 3z"/>
+            <path d="M9.5 12.2l1.8 1.8 3.6-3.8"/>
+          </svg>
+          <span class="tab-label-desktop">Ética &amp; Sistema</span>
+          <span class="tab-label-mobile">Ética</span>
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="profileNavBtn" type="button" class="profile-nav-btn" title="Abrir mi perfil y biblioteca">
+          <span id="navAvatarInitials" class="profile-avatar-sm">DA</span>
+          <span id="navProfileName" class="profile-nav-name">Daniels</span>
+        </button>
+        <button id="themeToggle" type="button" class="theme-toggle" aria-label="Cambiar tema de color" title="Cambiar tema">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VISTA 1: PARA TI (GOOGLE TV STYLE) ==================== -->
+    <section id="view-discover" class="view-section active">
+      <!-- Carrusel Hero Cinematográfico estilo Google TV -->
+      <section id="heroCarousel" class="hero-carousel" aria-label="Destacados en Cine Plus">
+        <div id="heroAmbientLayer" class="hero-ambient-layer" aria-hidden="true"></div>
+        <div class="hero-stage" id="heroStage">
+          <div class="hero-poster-frame">
+            <img id="heroPoster" src="" alt="Película destacada" />
+          </div>
+          <div class="hero-content">
+            <div class="hero-kicker-row">
+              <span id="heroBadge" class="badge badge-blue">Destacado en Cine Plus</span>
+              <span id="heroWatchedBadge" class="badge badge-emerald" hidden>Ya vista</span>
+            </div>
+            <h1 id="heroTitle" class="hero-movie-title">Cargando cartelera...</h1>
+            <div id="heroMeta" class="hero-meta"></div>
+            <p id="heroSynopsis" class="hero-synopsis"></p>
+            <div id="heroGenres" class="hero-genres"></div>
+
+            <div class="hero-actions">
+              <button id="heroBtnSimilar" type="button" class="btn-primary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <span>Explorar similares</span>
+              </button>
+              <button id="heroBtnWatchlist" type="button" class="btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 4h12a1 1 0 011 1v15l-7-4-7 4V5a1 1 0 011-1z"/>
+                </svg>
+                <span>Mi Lista</span>
+              </button>
+              <button id="heroBtnWatched" type="button" class="btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+                <span>Ya la vi</span>
+              </button>
+              <button id="heroBtnLike" type="button" class="icon-pill-btn" aria-label="Me gusta" title="Me gusta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 10v12M15 5.88L14 10h5.83a2 2 0 011.92 2.56l-2.33 8A2 2 0 0117.5 22H4a2 2 0 01-2-2v-8a2 2 0 012-2h2.76a2 2 0 001.79-1.11L12 2a3.13 3.13 0 013 3.88z"/>
+                </svg>
+              </button>
+              <button id="heroBtnDislike" type="button" class="icon-pill-btn" aria-label="No me gusta" title="No me gusta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 14V2M9 18.12L10 14H4.17a2 2 0 01-1.92-2.56l2.33-8A2 2 0 016.5 2H20a2 2 0 012 2v8a2 2 0 01-2 2h-2.76a2 2 0 00-1.79 1.11L12 22a3.13 3.13 0 01-3-3.88z"/>
+                </svg>
+              </button>
+              <button id="heroBtnDetails" type="button" class="btn-ghost-sm">Ver ficha</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-controls-bar">
+          <div id="heroDots" class="hero-dots" aria-label="Diapositivas destacadas"></div>
+          <div class="hero-arrows">
+            <button id="heroPrevBtn" type="button" class="shelf-arrow-btn" aria-label="Película anterior">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </button>
+            <button id="heroNextBtn" type="button" class="shelf-arrow-btn" aria-label="Siguiente película">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Barra de Comando Limpia + Acordeón de Filtros -->
+      <div class="card control-deck">
+        <div class="command-bar">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input
+              id="movieSearchInput"
+              type="search"
+              class="search-input"
+              placeholder="Busca una película por título o año (ej. Inception, 1999)..."
+              autocomplete="off"
+              aria-label="Buscar película en el catálogo"
+            />
+            <button id="clearSearchBtn" type="button" class="search-clear-btn" aria-label="Limpiar búsqueda" hidden>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M18 6L6 18M6 6l12 12"/>
+              </svg>
+            </button>
+            <span id="catalogCountBadge" class="catalog-count-pill">Catálogo</span>
+            <div id="searchDropdown" class="search-dropdown" role="listbox" hidden></div>
+          </div>
+
+          <div class="command-controls-right">
+            <div id="strategySegment" class="segmented-control" role="group" aria-label="Algoritmo de recomendación">
+              <button type="button" class="seg-btn active" data-strategy="knn_cosine">KNN</button>
+              <button type="button" class="seg-btn" data-strategy="content">Contenido</button>
+              <button type="button" class="seg-btn" data-strategy="baseline">Popular</button>
+            </div>
+
+            <div id="topKSegment" class="segmented-control" role="group" aria-label="Cantidad de resultados">
+              <button type="button" class="seg-btn" data-topk="5">Top 5</button>
+              <button type="button" class="seg-btn active" data-topk="10">Top 10</button>
+            </div>
+
+            <button
+              id="btnToggleFilters"
+              type="button"
+              class="btn-secondary btn-filter-toggle"
+              aria-expanded="false"
+              aria-controls="filtersDrawer"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6h16M7 12h10M10 18h4"/>
+              </svg>
+              <span>Filtros</span>
+              <span id="activeFiltersBadge" class="filter-count-pill">2</span>
+              <svg class="filter-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Desplegable de Filtros y Personalización -->
+        <div id="filtersDrawer" class="filters-accordion">
+          <div class="filters-accordion-inner">
+            <div id="quickPickBar" class="quick-pick-bar"></div>
+
+            <div class="filter-switches-row">
+              <button id="btnHideWatched" type="button" class="btn-secondary" aria-pressed="false" title="Ocultar películas que ya marcaste como vistas">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
+                  <path d="M1 1l22 22"/>
+                </svg>
+                <span>Ocultar vistas</span>
+              </button>
+              <button id="btnUseTaste" type="button" class="btn-secondary" title="Usar tus películas con Me gusta y Mi Lista para recomendar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+                </svg>
+                <span>Aplicar mis gustos</span>
+              </button>
+              <button id="btnCompareToggle" type="button" class="btn-secondary" aria-pressed="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 4H5a2 2 0 00-2 2v12a2 2 0 002 2h5M14 4h5a2 2 0 012 2v12a2 2 0 01-2 2h-5M12 2v20"/>
+                </svg>
+                <span>Comparar vs. Baseline</span>
+              </button>
+              <button id="btnClearGenres" type="button" class="btn-ghost-sm" style="margin-left:auto;">
+                Limpiar géneros
+              </button>
+            </div>
+
+            <div id="genreChips" class="genre-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de estado de resultados -->
+      <div class="results-toolbar">
+        <div class="toolbar-badges">
+          <h2 class="section-heading">Recomendaciones personalizadas</h2>
+          <span id="activeStrategyBadge" class="badge badge-blue">KNN Similitud Coseno</span>
+          <span id="coverageBadge" class="badge badge-emerald">Cobertura: 72%</span>
+          <span id="filteredNoticeBadge" class="badge badge-amber" hidden></span>
+        </div>
+        <span class="card-subtitle">Marca vistas, guarda en Mi Lista o califica con 👍/👎 directamente en cada tarjeta</span>
+      </div>
+
+      <!-- Resumen de comparación -->
+      <div id="compareSummaryBanner" class="compare-banner" hidden></div>
+
+      <!-- Grid principal de recomendaciones -->
+      <div id="moviesGrid" class="movies-grid"></div>
+
+      <!-- Vista comparativa lado a lado -->
+      <div id="compareContainer" class="compare-grid" hidden></div>
+
+      <!-- Estantes Horizontales estilo Google TV -->
+      <div id="tvShelvesContainer" class="tv-shelves"></div>
+    </section>
+
+    <!-- ==================== VISTA 2: MI BIBLIOTECA & PERFIL ==================== -->
+    <section id="view-library" class="view-section">
+      <div class="card profile-hero-card">
+        <div class="profile-identity">
+          <div id="profileAvatarLg" class="profile-avatar-lg">DA</div>
+          <div class="profile-info">
+            <div class="eyebrow" style="margin-bottom:0.2rem;">Perfil Local Personalizado</div>
+            <div class="profile-name-row">
+              <input
+                id="profileNameInput"
+                type="text"
+                class="profile-name-input"
+                maxlength="28"
+                aria-label="Nombre del perfil"
+                value="Daniels"
+              />
+            </div>
+            <p class="card-subtitle">Tus listas y reacciones se guardan localmente y afinan las recomendaciones de Cine Plus.</p>
+            <div id="tasteDnaPills" class="taste-dna-row"></div>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <button id="btnLoadDemoProfile" type="button" class="btn-secondary">Cargar gustos de ejemplo</button>
+          <button id="btnResetProfile" type="button" class="btn-ghost-sm">Limpiar biblioteca</button>
+        </div>
+      </div>
+
+      <div id="libraryKpis" class="kpi-grid"></div>
+
+      <div class="library-toolbar">
+        <div id="librarySegment" class="segmented-control" role="tablist" aria-label="Listas de tu biblioteca">
+          <button type="button" class="seg-btn active" data-list="watchlist">Para ver más tarde</button>
+          <button type="button" class="seg-btn" data-list="watched">Ya vistas</button>
+          <button type="button" class="seg-btn" data-list="likes">Me gustaron</button>
+          <button type="button" class="seg-btn" data-list="dislikes">No me gustaron</button>
+        </div>
+        <button id="btnExploreFromLibrary" type="button" class="btn-primary">
+          <span>Recomendar según mi biblioteca</span>
+        </button>
+      </div>
+
+      <div id="libraryGrid" class="movies-grid"></div>
+    </section>
+
+    <!-- ==================== VISTA 3: MODELO PROBABILÍSTICO ==================== -->
+    <section id="view-probabilistic" class="view-section">
+      <div class="hero-header">
+        <div>
+          <div class="eyebrow">Inferencia Bayesiana &amp; Estadística</div>
+          <h1 class="hero-title">Comportamiento Probabilístico del Catálogo</h1>
+          <p class="hero-subtitle">
+            Distribución empírica frente a la curva normal teórica, validación de hipótesis (<em>t</em>-test y χ²) y simulador de probabilidad condicional.
+          </p>
+        </div>
+      </div>
+
+      <div id="probKpis" class="kpi-grid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Distribución de Calificaciones vs. Normal</h2>
+              <p class="card-subtitle">Frecuencia observada de ratings frente a densidad normal teórica</p>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="chartRatingDist"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pruebas de Hipótesis Estadísticas</h2>
+              <p class="card-subtitle">Validación inferencial con nivel de significancia α = 0.05</p>
+            </div>
+          </div>
+          <div id="hypothesisContainer"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Simulador de Inferencia Bayesiana</h2>
+              <p class="card-subtitle">Calcula en vivo P(Recomendada | Género, Década, Popularidad, Afinidad)</p>
+            </div>
+          </div>
+
+          <div class="dag-flow" aria-label="Grafo causal bayesiano">
+            <span class="dag-node">Género</span>
+            <span class="dag-arrow" aria-hidden="true">→</span>
+            <span class="dag-node">Década</span>
+            <span class="dag-arrow" aria-hidden="true">→</span>
+            <span class="dag-node">Popularidad</span>
+            <span class="dag-arrow" aria-hidden="true">→</span>
+            <span class="dag-node dag-node-accent">Alta Calificación</span>
+          </div>
+
+          <div class="bayes-controls">
+            <div class="form-group">
+              <label class="form-label" for="probGenre">Género</label>
+              <select id="probGenre" class="select-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="probDecade">Década</label>
+              <select id="probDecade" class="select-control">
+                <option value="Clásica (<1990)">Clásica (&lt;1990)</option>
+                <option value="1990s" selected>1990s</option>
+                <option value="2000s">2000s</option>
+                <option value="2010s">2010s</option>
+                <option value="2020s">2020s</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Popularidad (Votos)</span>
+              <div id="probPopularityGroup" class="pill-group" role="group" aria-label="Nivel de popularidad">
+                <button type="button" class="pill-btn active" data-value="Alta">Alta</button>
+                <button type="button" class="pill-btn" data-value="Media">Media</button>
+                <button type="button" class="pill-btn" data-value="Baja">Baja</button>
+              </div>
+              <input type="hidden" id="probPopularity" value="Alta" />
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Afinidad Histórica</span>
+              <div id="probAffinityGroup" class="pill-group" role="group" aria-label="Afinidad del usuario">
+                <button type="button" class="pill-btn active" data-value="Alta">Alta</button>
+                <button type="button" class="pill-btn" data-value="Media">Media</button>
+                <button type="button" class="pill-btn" data-value="Baja">Baja</button>
+              </div>
+              <input type="hidden" id="probAffinity" value="Alta" />
+            </div>
+          </div>
+
+          <button id="btnRunBayes" type="button" class="btn-primary" style="width:100%;">Recalcular Inferencia</button>
+          <div id="bayesOutput" class="result-highlight"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Peso de Factores &amp; Rating por Género</h2>
+              <p class="card-subtitle">Contribución de cada variable en la probabilidad posterior</p>
+            </div>
+          </div>
+          <div class="chart-container" style="height:215px;margin-bottom:1.1rem;"><canvas id="chartBayesFactors"></canvas></div>
+          <div class="chart-container" style="height:225px;"><canvas id="chartGenreRatings"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 4: MODELO PREDICTIVO ML ==================== -->
+    <section id="view-ml" class="view-section">
+      <div class="hero-header">
+        <div>
+          <div class="eyebrow">Evaluación &amp; Simulador Predictivo</div>
+          <h1 class="hero-title">Desempeño de Modelos &amp; Predictor ML</h1>
+          <p class="hero-subtitle">
+            Comparativa cuantitativa entre Baseline, Contenido y KNN Coseno, matriz de confusión y simulador en tiempo real con sliders interactivos.
+          </p>
+        </div>
+      </div>
+
+      <div id="mlKpis" class="kpi-grid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Baseline vs. Modelos Personalizados</h2>
+              <p class="card-subtitle">Métricas de ranking Top-10 y cobertura del catálogo (%)</p>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="chartRankingComp"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Matriz de Confusión</h2>
+              <p class="card-subtitle">Clasificación binaria para títulos altamente valorados (≥ 4.0★)</p>
+            </div>
+          </div>
+          <div id="confusionMatrixBox"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Laboratorio Predictivo en Tiempo Real</h2>
+            <p class="card-subtitle">Ajusta los parámetros con los controles deslizantes para estimar calificación y ruta de decisión</p>
+          </div>
+        </div>
+
+        <div class="slider-grid">
+          <div class="form-group">
+            <label class="form-label" for="mlGenre">Género Principal</label>
+            <select id="mlGenre" class="select-control"></select>
+          </div>
+
+          <div class="slider-control-box">
+            <div class="slider-header">
+              <label class="form-label" for="mlYear">Año de Estreno</label>
+              <span id="mlYearValue" class="slider-readout">2014</span>
+            </div>
+            <input id="mlYear" type="range" class="apple-slider" min="1940" max="2026" step="1" value="2014" />
+          </div>
+
+          <div class="slider-control-box">
+            <div class="slider-header">
+              <label class="form-label" for="mlVotes">Volumen de Votos</label>
+              <span id="mlVotesValue" class="slider-readout">180</span>
+            </div>
+            <input id="mlVotes" type="range" class="apple-slider" min="1" max="500" step="1" value="180" />
+          </div>
+
+          <div class="slider-control-box">
+            <div class="slider-header">
+              <label class="form-label" for="mlPrior">Promedio Histórico Género</label>
+              <span id="mlPriorValue" class="slider-readout">3.8★</span>
+            </div>
+            <input id="mlPrior" type="range" class="apple-slider" min="1.5" max="5.0" step="0.1" value="3.8" />
+          </div>
+        </div>
+
+        <div style="margin-top:1.15rem;display:flex;justify-content:flex-end;">
+          <button id="btnRunMLPredict" type="button" class="btn-primary">Ejecutar Predicción ML</button>
+        </div>
+
+        <div id="mlPredictOutput" class="result-highlight"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 5: ÉTICA & SISTEMA ==================== -->
+    <section id="view-governance" class="view-section">
+      <div class="hero-header">
+        <div>
+          <div class="eyebrow">Gobernanza, Transparencia &amp; Arquitectura</div>
+          <h1 class="hero-title">Principios Éticos y Estado del Sistema</h1>
+          <p class="hero-subtitle">
+            Criterios de diseño responsable en recomendaciones y arquitectura modular de los motores analíticos de Cine Plus.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card governance-card">
+          <div class="gov-icon gov-icon-amber" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V10M18 20V4M6 20v-4"/>
+            </svg>
+          </div>
+          <span class="badge badge-amber" style="margin-bottom:0.65rem;">Sesgo de Popularidad</span>
+          <h2 class="card-title" style="margin-bottom:0.45rem;">Diversidad más allá del Mainstream</h2>
+          <p class="card-subtitle">
+            Los rankings puramente populares concentran la atención en pocos éxitos masivos (~14% de cobertura). La combinación con KNN coseno y contenido abre espacio a títulos de nicho relevantes.
+          </p>
+        </div>
+
+        <div class="card governance-card">
+          <div class="gov-icon gov-icon-blue" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8v4l2.5 2.5"/>
+            </svg>
+          </div>
+          <span class="badge badge-blue" style="margin-bottom:0.65rem;">Cold Start</span>
+          <h2 class="card-title" style="margin-bottom:0.45rem;">Usuarios y Estrenos sin Historial</h2>
+          <p class="card-subtitle">
+            Cuando no existen valoraciones previas, Cine Plus habilita el descubrimiento mediante géneros preferidos, película semilla e inferencia bayesiana sin requerir historial complejo.
+          </p>
+        </div>
+
+        <div class="card governance-card">
+          <div class="gov-icon gov-icon-emerald" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3.2v5.3c0 4.6-2.98 8.7-7 9.5-4.02-.8-7-4.9-7-9.5V6.2L12 3z"/>
+              <path d="M9.5 12.2l1.8 1.8 3.6-3.8"/>
+            </svg>
+          </div>
+          <span class="badge badge-emerald" style="margin-bottom:0.65rem;">Privacidad por Diseño</span>
+          <h2 class="card-title" style="margin-bottom:0.45rem;">Cero Inferencia Sensible</h2>
+          <p class="card-subtitle">
+            El motor opera exclusivamente con identificadores anónimos, metadatos de películas y preferencias locales de biblioteca, evitando cualquier inferencia de atributos personales sensibles.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Arquitectura de Motores Analíticos</h2>
+            <p class="card-subtitle">Estado operativo de los servicios conectados a la API de Cine Plus</p>
+          </div>
+        </div>
+        <div id="teamIntegrationStatus" class="team-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Cinematográfico / Bottom Sheet en Móvil -->
+  <div id="movieModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-poster">
+        <img id="modalPosterImg" src="" alt="Carátula de película" />
+      </div>
+      <div class="modal-content">
+        <button id="closeModalBtn" type="button" class="modal-close" aria-label="Cerrar detalle">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+        <h2 id="modalTitle" class="modal-movie-title"></h2>
+        <div id="modalGenres" class="modal-genres"></div>
+        <p id="modalSynopsis" class="modal-synopsis"></p>
+        <div class="hypothesis-box" style="margin:0;">
+          <div class="kpi-label" style="margin-bottom:0.3rem;">¿Por qué Cine Plus la recomienda?</div>
+          <p id="modalReason" style="font-size:0.88rem;line-height:1.5;"></p>
+        </div>
+        <div id="modalMetrics" class="modal-metrics"></div>
+        <div id="modalActionRow" class="modal-action-row">
+          <button id="modalBtnWatchlist" type="button" class="btn-secondary">
+            <span>Mi Lista</span>
+          </button>
+          <button id="modalBtnWatched" type="button" class="btn-secondary">
+            <span>Ya la vi</span>
+          </button>
+          <button id="modalBtnLike" type="button" class="icon-pill-btn" aria-label="Me gusta" title="Me gusta">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 10v12M15 5.88L14 10h5.83a2 2 0 011.92 2.56l-2.33 8A2 2 0 0117.5 22H4a2 2 0 01-2-2v-8a2 2 0 012-2h2.76a2 2 0 001.79-1.11L12 2a3.13 3.13 0 013 3.88z"/>
+            </svg>
+          </button>
+          <button id="modalBtnDislike" type="button" class="icon-pill-btn" aria-label="No me gusta" title="No me gusta">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 14V2M9 18.12L10 14H4.17a2 2 0 01-1.92-2.56l2.33-8A2 2 0 016.5 2H20a2 2 0 012 2v8a2 2 0 01-2 2h-2.76a2 2 0 00-1.79 1.11L12 22a3.13 3.13 0 01-3-3.88z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="btnUseAsSeed" type="button" class="btn-primary" style="width:100%;">
+            Usar como película base y explorar similares
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <footer>
+    <span>Cine Plus · Inteligencia Cinematográfica &amp; Ciencia de Datos</span>
+    <span>Daniels · Cristian · Juan Manuel</span>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

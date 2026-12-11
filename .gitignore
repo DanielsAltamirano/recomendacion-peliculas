@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Entorno y secretos
+.env
+.env.local
+
+# Datasets pesados y binarios temporales
+src/data/*.zip
+src/data/ml-latest-small/
+*.pkl
+*.joblib
+*.h5
+
+# IDEs y Sistema Operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
