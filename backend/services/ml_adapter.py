@@ -26,6 +26,15 @@ def is_ml_connected() -> bool:
     return _REAL_ML is not None
 
 
+def get_catalog_count() -> int:
+    if _REAL_ML is not None and hasattr(_REAL_ML, "_get_engine"):
+        try:
+            return int(len(_REAL_ML._get_engine().df))
+        except Exception:
+            pass
+    return len(MOCK_MOVIES)
+
+
 def _cosine_similarity_genres(g1: List[str], g2: List[str]) -> float:
     s1, s2 = set(g1), set(g2)
     if not s1 or not s2:

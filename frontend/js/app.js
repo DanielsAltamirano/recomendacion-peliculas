@@ -38,6 +38,7 @@ const ICONS = {
 
 const HERO_GENRE_TINTS = {
   "Sci-Fi": ["rgba(10, 132, 255, 0.25)", "rgba(56, 189, 248, 0.14)"],
+  "Science Fiction": ["rgba(10, 132, 255, 0.25)", "rgba(56, 189, 248, 0.14)"],
   "Action": ["rgba(239, 68, 68, 0.24)", "rgba(249, 115, 22, 0.14)"],
   "Drama": ["rgba(99, 102, 241, 0.24)", "rgba(168, 85, 247, 0.14)"],
   "Crime": ["rgba(245, 158, 11, 0.22)", "rgba(100, 116, 139, 0.14)"],
@@ -47,6 +48,10 @@ const HERO_GENRE_TINTS = {
   "Mystery": ["rgba(139, 92, 246, 0.24)", "rgba(59, 130, 246, 0.14)"],
   "Comedy": ["rgba(234, 179, 8, 0.22)", "rgba(249, 115, 22, 0.12)"],
   "Romance": ["rgba(236, 72, 153, 0.22)", "rgba(168, 85, 247, 0.12)"],
+  "Family": ["rgba(37, 99, 235, 0.22)", "rgba(52, 211, 153, 0.14)"],
+  "History": ["rgba(180, 83, 9, 0.22)", "rgba(245, 158, 11, 0.12)"],
+  "Music": ["rgba(168, 85, 247, 0.24)", "rgba(236, 72, 153, 0.14)"],
+  "Western": ["rgba(194, 65, 12, 0.24)", "rgba(251, 146, 60, 0.12)"],
 };
 
 const state = {
@@ -838,9 +843,18 @@ async function initDiscover() {
     state.genres = genresResp.genres || [];
     state.movies = moviesResp.movies || [];
 
+    const preferredDefaults = state.genres.includes("Science Fiction")
+      ? ["Science Fiction", "Thriller"]
+      : ["Sci-Fi", "Thriller"];
+    state.selectedGenres = preferredDefaults.filter((g) => state.genres.includes(g));
+    if (!state.selectedGenres.length && state.genres.length) {
+      state.selectedGenres = state.genres.slice(0, 2);
+    }
+
+    const totalCatalog = Number(moviesResp.total_catalog || state.movies.length);
     const countBadge = document.getElementById("catalogCountBadge");
     if (countBadge) {
-      countBadge.textContent = `${state.movies.length} títulos`;
+      countBadge.textContent = `${totalCatalog.toLocaleString()} títulos`;
     }
 
     const defaultMovie =
@@ -1430,7 +1444,13 @@ function populateSelectWithGenres(selectId) {
   sel.innerHTML = state.genres
     .map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`)
     .join("");
-  sel.value = state.genres.includes("Sci-Fi") ? "Sci-Fi" : state.genres[0];
+  if (state.genres.includes("Science Fiction")) {
+    sel.value = "Science Fiction";
+  } else if (state.genres.includes("Sci-Fi")) {
+    sel.value = "Sci-Fi";
+  } else {
+    sel.value = state.genres[0];
+  }
 }
 
 function wirePillGroup(groupId, hiddenInputId, onChange) {

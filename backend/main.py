@@ -15,6 +15,7 @@ from backend.schemas import (
 )
 from backend.services.ml_adapter import (
     is_ml_connected,
+    get_catalog_count,
     list_catalog,
     list_genres,
     recommend_movies,
@@ -76,7 +77,7 @@ async def get_movies(
 ):
     movies = list_catalog(query=q, genre=genre, limit=limit)
     movies = await enrich_movies_with_tmdb(movies)
-    return {"count": len(movies), "movies": movies}
+    return {"count": len(movies), "total_catalog": get_catalog_count(), "movies": movies}
 
 
 @app.post("/api/recommendations", response_model=RecommendationResponse)

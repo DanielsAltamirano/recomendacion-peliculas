@@ -6,6 +6,7 @@
 
 const GENRE_PALETTES = {
   "Sci-Fi": ["#070b14", "#0a4c86", "#38bdf8"],
+  "Science Fiction": ["#070b14", "#0a4c86", "#38bdf8"],
   "Action": ["#140a0a", "#991b1b", "#fb923c"],
   "Drama": ["#0f0f24", "#3730a3", "#a5b4fc"],
   "Crime": ["#0b0f17", "#334155", "#fbbf24"],
@@ -20,6 +21,12 @@ const GENRE_PALETTES = {
   "War": ["#12100e", "#44403c", "#d6d3d1"],
   "Documentary": ["#071618", "#0f766e", "#5eead4"],
   "Children": ["#0c1938", "#1d4ed8", "#93c5fd"],
+  "Family": ["#0c1938", "#1d4ed8", "#93c5fd"],
+  "History": ["#1c140d", "#78350f", "#fcd34d"],
+  "Music": ["#170b24", "#7e22ce", "#f472b6"],
+  "Western": ["#1a120b", "#7c2d12", "#fdba74"],
+  "Foreign": ["#0a1612", "#0f766e", "#99f6e4"],
+  "TV Movie": ["#111827", "#1e40af", "#93c5fd"],
 };
 
 const _POSTER_CACHE = new Map();
