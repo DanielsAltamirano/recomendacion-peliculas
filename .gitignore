@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+ HEAD
 # Python
 __pycache__/
 *.py[cod]
@@ -25,7 +25,7 @@ src/data/ml-latest-small/
 .idea/
 .DS_Store
 Thumbs.db
-=======
+
 # Python local environment
 .venv/
 venv/
@@ -55,4 +55,4 @@ Thumbs.db
 /Actualizacion_*/
 /Actualizacion_*.zip
 /aplicar_actualizacion.py
->>>>>>> origin/cris
+origin/cris

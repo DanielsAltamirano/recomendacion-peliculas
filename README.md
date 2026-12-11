@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+HEAD
 # Cine Plus · Sistema de Recomendación de Películas
 
 Plataforma web integral de Ciencia de Datos y Machine Learning que combina:
@@ -129,4 +129,4 @@ Para comprobar una rama antes de compartirla:
 ```
 
 El verificador examina el contenido preparado para el commit. La [guía del equipo](docs/team_quickstart.md) explica los modos local, staged y committed, y cómo trabajar desde otra carpeta o rama.
->>>>>>> origin/cris
+origin/cris
