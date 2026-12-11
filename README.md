@@ -32,7 +32,7 @@ copy .env.example .env
 uvicorn backend.main:app --reload
 ```
 Abre tu navegador en **http://127.0.0.1:8000** (documentación interactiva de la API en **http://127.0.0.1:8000/docs**).
-=======
+
 # recomendacion-peliculas
 
 Proyecto Final de Ciencia de Datos. Base de datos y análisis para un sistema de recomendación de películas.
@@ -129,4 +129,4 @@ Para comprobar una rama antes de compartirla:
 ```
 
 El verificador examina el contenido preparado para el commit. La [guía del equipo](docs/team_quickstart.md) explica los modos local, staged y committed, y cómo trabajar desde otra carpeta o rama.
-origin/cris
+
